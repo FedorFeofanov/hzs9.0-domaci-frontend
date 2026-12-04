@@ -37,6 +37,7 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
   const [syncing, setSyncing] = useState(false)
   const account = useGetCurrentAccount()
   const rewards = useListMyRewards()
+  const role = account.data?.role
 
   return (
     <>
@@ -45,8 +46,11 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
         {account.isPending && <PageMessage>Loading profile…</PageMessage>}
         {account.isError && <PageMessage onRetry={() => void account.refetch()}>We couldn’t load your profile.</PageMessage>}
         <div className="profile-actions">
-          {account.data?.role === UserRole.admin && (
+          {role === UserRole.admin && (
             <Link className="action action-outline" to={ROUTES.ADMIN}>Administration</Link>
+          )}
+          {role === UserRole.organizer && (
+            <Link className="action action-outline" to={ROUTES.ADMIN_EVENTS}>Manage events</Link>
           )}
           <button className="text-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
         </div>

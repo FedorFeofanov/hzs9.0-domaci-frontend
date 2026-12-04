@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   createAdmin,
+  createOrganizer,
   getListAdminsQueryKey,
   register,
   useListAdmins,
@@ -12,6 +13,12 @@ import { getErrorMessage } from '../../api/errors'
 import { PageMessage } from '../../components/PageMessage'
 import { AdminPageHeading } from '../../components/admin/AdminPageHeading'
 import { FormError } from '../../components/admin/FormError'
+
+const accountRoleLabels = {
+  [UserRole.user]: 'Participant',
+  [UserRole.organizer]: 'Organizer',
+  [UserRole.admin]: 'Administrator',
+}
 
 export function AdminAccounts() {
   const [adding, setAdding] = useState(false)
@@ -24,11 +31,12 @@ export function AdminAccounts() {
     gcTime: 0,
     mutationFn: async ({ role, data }: { role: UserRole; data: RegisterRequest }) => {
       if (role === UserRole.admin) await createAdmin(data)
+      else if (role === UserRole.organizer) await createOrganizer(data)
       else await register(data)
     },
     onSuccess: (_, { role }) => {
       if (role === UserRole.admin) void queryClient.invalidateQueries({ queryKey: getListAdminsQueryKey() })
-      setConfirmation(role === UserRole.admin ? 'Administrator account created.' : 'Participant account created.')
+      setConfirmation(accountRoleLabels[role] + ' account created.')
       setAdding(false)
     },
   })
@@ -36,6 +44,11 @@ export function AdminAccounts() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
+    const role = fields.get('role')
+    if (role !== UserRole.user && role !== UserRole.organizer && role !== UserRole.admin) {
+      setValidation('Choose an account role.')
+      return
+    }
     const username = String(fields.get('username')).trim()
     const password = String(fields.get('password'))
     if (username.length < 3 || new TextEncoder().encode(password).length > 72) {
@@ -44,7 +57,7 @@ export function AdminAccounts() {
     }
     setValidation('')
     createAccount.mutate({
-      role: fields.get('role') === UserRole.admin ? UserRole.admin : UserRole.user,
+      role,
       data: { username, email: String(fields.get('email')).trim(), password },
     })
   }
@@ -69,8 +82,9 @@ export function AdminAccounts() {
             <fieldset disabled={createAccount.isPending}>
               <label>Account role
                 <select name="role" defaultValue={UserRole.user}>
-                  <option value={UserRole.user}>Participant</option>
-                  <option value={UserRole.admin}>Administrator</option>
+                  {Object.entries(accountRoleLabels).map(([role, label]) => (
+                    <option key={role} value={role}>{label}</option>
+                  ))}
                 </select>
               </label>
               <label>Username
