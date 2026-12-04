@@ -5,6 +5,7 @@ import {
   getGetCurrentAccountQueryKey,
   useGetCurrentAccount,
   useListMyRewards,
+  UserRole,
   type AuthResponse,
 } from '../api/generated'
 import { AuthForm } from '../components/AuthForm'
@@ -12,7 +13,7 @@ import { EventBadge } from '../components/EventBadge'
 import { GuestSync } from '../components/GuestSync'
 import { Icon } from '../components/Icon'
 import { PageMessage } from '../components/PageMessage'
-import { eventPath } from '../constants/routes'
+import { ROUTES, eventPath } from '../constants/routes'
 import { tokenStorage } from '../utils/token'
 
 function ProfileIdentity({ username, email }: { username: string; email?: string }) {
@@ -43,7 +44,12 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
         {account.data && <ProfileIdentity username={account.data.username} email={account.data.email} />}
         {account.isPending && <PageMessage>Loading profile…</PageMessage>}
         {account.isError && <PageMessage onRetry={() => void account.refetch()}>We couldn’t load your profile.</PageMessage>}
-        <button className="text-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
+        <div className="profile-actions">
+          {account.data?.role === UserRole.admin && (
+            <Link className="action action-outline" to={ROUTES.ADMIN}>Administration</Link>
+          )}
+          <button className="text-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
+        </div>
       </div>
 
       {account.data && <GuestSync busy={syncing} setBusy={setSyncing} />}
