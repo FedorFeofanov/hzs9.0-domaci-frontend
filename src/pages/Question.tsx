@@ -1,18 +1,25 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import {
+  getCard,
   getGetCardQueryKey,
   getGetEventQueryKey,
   getListEventsQueryKey,
+  submitCard,
   useGetCard,
-  useSubmitCard,
   type PublicQuestionCard,
 } from '../api/generated'
-import { getErrorMessage } from '../api/errors'
+import { getErrorMessage, isQuestionTooFar } from '../api/errors'
 import { PageMessage } from '../components/PageMessage'
 import { eventPath } from '../constants/routes'
-import { readGuestAnswers, rememberGuestAnswer } from '../utils/guestAnswers'
+import {
+  hasGuestAnswerLocation,
+  readGuestAnswers,
+  rememberGuestAnswer,
+  removeGuestAnswers,
+} from '../utils/guestAnswers'
 import { imageSource } from '../utils/image'
+import { PlayerLocationError, requestPlayerLocation } from '../utils/playerLocation'
 import { tokenStorage } from '../utils/token'
 
 export function Question() {
@@ -21,35 +28,62 @@ export function Question() {
 }
 
 function QuestionCard({ cardId }: { cardId: string }) {
-  const signedIn = Boolean(tokenStorage.get())
+  const sessionToken = tokenStorage.get()
+  const signedIn = Boolean(sessionToken)
   const queryClient = useQueryClient()
-  const query = useGetCard(cardId)
-  const guestAnswer = signedIn ? undefined : readGuestAnswers()[cardId]
-  const submit = useSubmitCard({
-    mutation: {
-      onSuccess: (result, { cardId, data }) => {
-        if (!signedIn) rememberGuestAnswer(cardId, data.option_id, result)
-
-        queryClient.setQueryData<PublicQuestionCard>(getGetCardQueryKey(cardId), (card) =>
-          card && { ...card, already_answered: true, is_correct: result.is_correct },
-        )
-        void queryClient.invalidateQueries({ queryKey: getGetEventQueryKey(result.event_id) })
-        void queryClient.invalidateQueries({ queryKey: getListEventsQueryKey() })
-      },
-      onError: () => {
-        void queryClient.invalidateQueries({ queryKey: getGetCardQueryKey(cardId) })
+  const cardQueryKey = getGetCardQueryKey(cardId)
+  const query = useGetCard<PublicQuestionCard, Error>(cardId, {
+    query: {
+      gcTime: 0,
+      refetchOnMount: 'always',
+      meta: { silent: true },
+      queryFn: async ({ signal }) => {
+        const { lat, lng } = await requestPlayerLocation()
+        signal.throwIfAborted()
+        return getCard(cardId, {
+          headers: {
+            'X-User-Latitude': String(lat),
+            'X-User-Longitude': String(lng),
+          },
+        }, signal)
       },
     },
   })
+  const savedGuestAnswer = signedIn ? undefined : readGuestAnswers()[cardId]
+  const guestAnswer = hasGuestAnswerLocation(savedGuestAnswer) ? savedGuestAnswer : undefined
+  const submit = useMutation({
+    meta: { silent: true },
+    mutationFn: async (optionId: string) => {
+      const coordinates = await requestPlayerLocation()
+      if (tokenStorage.get() !== sessionToken) throw new PlayerLocationError('Your session changed. Reopen the question to continue.')
+      const data = { option_id: optionId, coordinates }
+      const result = await submitCard(cardId, data)
+      if (!signedIn) rememberGuestAnswer({ card_id: cardId, ...data }, result)
+      else removeGuestAnswers([cardId])
+      return result
+    },
+    onSuccess: (result) => {
+      queryClient.setQueryData<PublicQuestionCard>(cardQueryKey, (card) =>
+        card && { ...card, already_answered: true, is_correct: result.is_correct },
+      )
+      void queryClient.invalidateQueries({ queryKey: getGetEventQueryKey(result.event_id) })
+      void queryClient.invalidateQueries({ queryKey: getListEventsQueryKey() })
+    },
+  })
 
-  if (query.isError && !query.data) {
-    return <PageMessage onRetry={() => void query.refetch()}>We couldn’t load this question.</PageMessage>
+  if (query.isFetching) return <PageMessage>Checking your location…</PageMessage>
+  if (query.isError || isQuestionTooFar(submit.error)) {
+    const error = query.error ?? submit.error
+    const message = error instanceof PlayerLocationError ? error.message
+      : isQuestionTooFar(error) ? 'Move closer to this stop to play.'
+        : 'We couldn’t load this question.'
+    return <PageMessage onRetry={() => { submit.reset(); void query.refetch() }}>{message}</PageMessage>
   }
   if (!query.data) return <PageMessage>Loading question…</PageMessage>
 
   const card = query.data
   const result = submit.data ?? guestAnswer
-  const selectedId = submit.data ? submit.variables?.data.option_id : guestAnswer?.option_id
+  const selectedId = submit.data ? submit.variables : guestAnswer?.option_id
   const answered = card.already_answered || Boolean(result)
   const correct = result?.is_correct ?? card.is_correct
   const finished = card.is_finished || getErrorMessage(submit.error) === 'Event is finished'
@@ -73,7 +107,7 @@ function QuestionCard({ cardId }: { cardId: string }) {
                 type="button"
                 className={'answer-tile' + (right ? ' answer-right' : wrong ? ' answer-wrong' : '')}
                 disabled={finished || answered || submit.isPending}
-                onClick={() => submit.mutate({ cardId, data: { option_id: option.id } })}
+                onClick={() => submit.mutate(option.id)}
               >
                 {option.text}
                 {right && <span className="answer-label">Correct answer</span>}
@@ -84,7 +118,10 @@ function QuestionCard({ cardId }: { cardId: string }) {
         </div>
 
         <div className="quiz-feedback" role="status">
-          {submit.isPending && <p>Checking your answer…</p>}
+          {submit.isPending && <p>Checking your location and answer…</p>}
+          {submit.isError && !finished && (
+            <p>{submit.error instanceof PlayerLocationError ? submit.error.message : getErrorMessage(submit.error)}</p>
+          )}
           {answered && <p className={correct ? 'text-success' : ''}>{correct ? 'Correct!' : 'Incorrect answer.'}</p>}
           {finished && <p>This event has finished.</p>}
         </div>
