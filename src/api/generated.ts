@@ -31,6 +31,7 @@ export type UserRole = typeof UserRole[keyof typeof UserRole];
 export const UserRole = {
   admin: 'admin',
   user: 'user',
+  organizer: 'organizer',
 } as const;
 
 export interface AccountResponse {
@@ -78,8 +79,22 @@ export interface AuthResponse {
   user: AccountResponse;
 }
 
+export interface Coordinates {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lng: number;
+}
+
 export interface BatchAnswer {
   option_id: string;
+  coordinates: Coordinates;
   card_id: string;
 }
 
@@ -106,19 +121,6 @@ export interface BatchSubmissionRequest {
 export interface BatchSubmissionResponse {
   synced_count: number;
   results: BatchAnswerResult[];
-}
-
-export interface Coordinates {
-  /**
-     * @minimum -90
-     * @maximum 90
-     */
-  lat: number;
-  /**
-     * @minimum -180
-     * @maximum 180
-     */
-  lng: number;
 }
 
 export interface EventCreate {
@@ -232,6 +234,18 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+export interface LeaderboardEntry {
+  place: number;
+  user_id: string;
+  username: string;
+  correct_answers_count: number;
+}
+
+export interface LeaderboardResponse {
+  items: LeaderboardEntry[];
+  current_user?: LeaderboardEntry | null;
+}
+
 export interface LoginRequest {
   /** @maxLength 255 */
   email: string;
@@ -319,6 +333,7 @@ export interface RewardResponse {
 
 export interface SubmitAnswerRequest {
   option_id: string;
+  coordinates: Coordinates;
 }
 
 export interface SubmitAnswerResponse {
@@ -326,6 +341,16 @@ export interface SubmitAnswerResponse {
   correct_option_id: string;
   event_id: string;
 }
+
+export type GetLeaderboardParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minimum 0 */
+  offset?: number;
+};
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -1565,6 +1590,72 @@ export const useCreateAdmin = <TError = ErrorType<HTTPValidationError>,
     }
 
 /**
+ * @summary Create Organizer
+ */
+export const createOrganizer = (
+    adminCreate: AdminCreate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminResponse>(
+      {url: `/api/v1/admin/organizers`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminCreate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getCreateOrganizerMutationKey = () => ['createOrganizer'] as const;
+
+export const getCreateOrganizerMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrganizer>>, TError,CreateOrganizerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOrganizer>>, TError,CreateOrganizerMutationVariables, TContext> => {
+
+const mutationKey = getCreateOrganizerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOrganizer>>, CreateOrganizerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOrganizer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOrganizerMutationResult = NonNullable<Awaited<ReturnType<typeof createOrganizer>>>
+    export type CreateOrganizerMutationBody = AdminCreate
+    export type CreateOrganizerMutationError = ErrorType<HTTPValidationError>
+    export type CreateOrganizerMutationVariables = {data: AdminCreate}
+
+    /** @summary Create Organizer */
+export const useCreateOrganizer = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOrganizer>>, TError,CreateOrganizerMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createOrganizer>>,
+        TError,
+        CreateOrganizerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateOrganizerMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Submit Card Batch
  */
 export const submitCardBatch = (
@@ -1586,7 +1677,7 @@ export const submitCardBatch = (
 
 export const getSubmitCardBatchMutationKey = () => ['submitCardBatch'] as const;
 
-export const getSubmitCardBatchMutationOptions = <TError = ErrorType<HTTPValidationError>,
+export const getSubmitCardBatchMutationOptions = <TError = ErrorType<void | HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext> => {
 
@@ -1615,11 +1706,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SubmitCardBatchMutationResult = NonNullable<Awaited<ReturnType<typeof submitCardBatch>>>
     export type SubmitCardBatchMutationBody = BatchSubmissionRequest
-    export type SubmitCardBatchMutationError = ErrorType<HTTPValidationError>
+    export type SubmitCardBatchMutationError = ErrorType<void | HTTPValidationError>
     export type SubmitCardBatchMutationVariables = {data: BatchSubmissionRequest}
 
     /** @summary Submit Card Batch */
-export const useSubmitCardBatch = <TError = ErrorType<HTTPValidationError>,
+export const useSubmitCardBatch = <TError = ErrorType<void | HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof submitCardBatch>>,
@@ -1655,7 +1746,7 @@ export const getGetCardQueryKey = (cardId: string,) => {
     }
 
 
-export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1674,11 +1765,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCardQueryResult = NonNullable<Awaited<ReturnType<typeof getCard>>>
-export type GetCardQueryError = ErrorType<HTTPValidationError>
+export type GetCardQueryError = ErrorType<void | HTTPValidationError>
 
 
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
  cardId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCard>>,
@@ -1689,7 +1780,7 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCard>>,
@@ -1700,12 +1791,12 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -1746,7 +1837,7 @@ export const submitCard = (
 
 export const getSubmitCardMutationKey = () => ['submitCard'] as const;
 
-export const getSubmitCardMutationOptions = <TError = ErrorType<HTTPValidationError>,
+export const getSubmitCardMutationOptions = <TError = ErrorType<void | HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext> => {
 
@@ -1775,11 +1866,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SubmitCardMutationResult = NonNullable<Awaited<ReturnType<typeof submitCard>>>
     export type SubmitCardMutationBody = SubmitAnswerRequest
-    export type SubmitCardMutationError = ErrorType<HTTPValidationError>
+    export type SubmitCardMutationError = ErrorType<void | HTTPValidationError>
     export type SubmitCardMutationVariables = {cardId: string;data: SubmitAnswerRequest}
 
     /** @summary Submit Card */
-export const useSubmitCard = <TError = ErrorType<HTTPValidationError>,
+export const useSubmitCard = <TError = ErrorType<void | HTTPValidationError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof submitCard>>,
@@ -2039,3 +2130,184 @@ export const useClaimEventPrize = <TError = ErrorType<HTTPValidationError>,
       > => {
       return useMutation(getClaimEventPrizeMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Get Leaderboard
+ */
+export const getLeaderboard = (
+    params?: GetLeaderboardParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<LeaderboardResponse>(
+      {url: `/api/v1/leaderboard/`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetLeaderboardQueryKey = (params?: GetLeaderboardParams,) => {
+    return [
+    `/api/v1/leaderboard/`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLeaderboardQueryOptions = <TData = Awaited<ReturnType<typeof getLeaderboard>>, TError = ErrorType<HTTPValidationError>>(params?: GetLeaderboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLeaderboardQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLeaderboard>>> = ({ signal }) => getLeaderboard(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLeaderboardQueryResult = NonNullable<Awaited<ReturnType<typeof getLeaderboard>>>
+export type GetLeaderboardQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Leaderboard */
+export function useGetLeaderboard<TData = Awaited<ReturnType<typeof getLeaderboard>>, TError = ErrorType<HTTPValidationError>>(
+ params: undefined |  GetLeaderboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLeaderboard>>,
+          TError,
+          Awaited<ReturnType<typeof getLeaderboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Leaderboard */
+export function useGetLeaderboard<TData = Awaited<ReturnType<typeof getLeaderboard>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetLeaderboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLeaderboard>>,
+          TError,
+          Awaited<ReturnType<typeof getLeaderboard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Leaderboard */
+export function useGetLeaderboard<TData = Awaited<ReturnType<typeof getLeaderboard>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetLeaderboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Leaderboard */
+export function useGetLeaderboard<TData = Awaited<ReturnType<typeof getLeaderboard>>, TError = ErrorType<HTTPValidationError>>(
+ params?: GetLeaderboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLeaderboard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLeaderboardQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get My Leaderboard Place
+ */
+export const getMyLeaderboardPlace = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<LeaderboardEntry | null>(
+      {url: `/api/v1/leaderboard/me`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetMyLeaderboardPlaceQueryKey = () => {
+    return [
+    `/api/v1/leaderboard/me`
+    ] as const;
+    }
+
+
+export const getGetMyLeaderboardPlaceQueryOptions = <TData = Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyLeaderboardPlaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyLeaderboardPlace>>> = ({ signal }) => getMyLeaderboardPlace(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMyLeaderboardPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof getMyLeaderboardPlace>>>
+export type GetMyLeaderboardPlaceQueryError = ErrorType<unknown>
+
+
+/** @summary Get My Leaderboard Place */
+export function useGetMyLeaderboardPlace<TData = Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyLeaderboardPlace>>,
+          TError,
+          Awaited<ReturnType<typeof getMyLeaderboardPlace>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get My Leaderboard Place */
+export function useGetMyLeaderboardPlace<TData = Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyLeaderboardPlace>>,
+          TError,
+          Awaited<ReturnType<typeof getMyLeaderboardPlace>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get My Leaderboard Place */
+export function useGetMyLeaderboardPlace<TData = Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get My Leaderboard Place */
+export function useGetMyLeaderboardPlace<TData = Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyLeaderboardPlace>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMyLeaderboardPlaceQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

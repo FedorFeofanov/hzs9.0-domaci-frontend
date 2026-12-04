@@ -9,7 +9,11 @@ import './index.css'
 const onError = (error: unknown) => toast.error(getErrorMessage(error))
 
 const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError }),
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      if (!query.meta?.silent) onError(error)
+    },
+  }),
   mutationCache: new MutationCache({
     onError: (error, _variables, _context, mutation) => {
       if (!mutation.meta?.silent) onError(error)

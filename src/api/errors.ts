@@ -1,5 +1,10 @@
 import { isAxiosError } from 'axios'
 
+export function isQuestionTooFar(error: unknown) {
+  return isAxiosError(error) && error.response?.status === 403
+    && error.response.data?.detail === 'You must be closer to the question card'
+}
+
 export function getErrorMessage(error: unknown): string {
   if (!isAxiosError(error)) return 'Something is wrong'
   if (!error.response) return 'No connection'

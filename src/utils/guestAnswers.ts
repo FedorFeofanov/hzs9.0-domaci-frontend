@@ -1,20 +1,27 @@
 import type { BatchAnswer, SubmitAnswerResponse } from '../api/generated'
+import { isPlayerCoordinates } from './playerLocation'
 
 const KEY = 'zevaki_guest_answers'
 
-type GuestAnswer = BatchAnswer & SubmitAnswerResponse
+type LocatedGuestAnswer = BatchAnswer & SubmitAnswerResponse
+type GuestAnswer = Omit<LocatedGuestAnswer, 'coordinates'> & Partial<Pick<BatchAnswer, 'coordinates'>>
 
 export function readGuestAnswers(): Record<string, GuestAnswer> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {}
+    const answers = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return answers && typeof answers === 'object' && !Array.isArray(answers) ? answers : {}
   } catch {
     return {}
   }
 }
 
-export function rememberGuestAnswer(cardId: string, optionId: string, result: SubmitAnswerResponse) {
+export function hasGuestAnswerLocation(answer: GuestAnswer | undefined): answer is LocatedGuestAnswer {
+  return isPlayerCoordinates(answer?.coordinates)
+}
+
+export function rememberGuestAnswer(answer: BatchAnswer, result: SubmitAnswerResponse) {
   const answers = readGuestAnswers()
-  answers[cardId] = { card_id: cardId, option_id: optionId, ...result }
+  answers[answer.card_id] = { ...answer, ...result }
   saveGuestAnswers(answers)
 }
 

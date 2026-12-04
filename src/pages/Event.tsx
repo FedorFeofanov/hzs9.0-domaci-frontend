@@ -12,7 +12,7 @@ import { EventBadge } from '../components/EventBadge'
 import { EventMap } from '../components/EventMap'
 import { PageMessage } from '../components/PageMessage'
 import { ROUTES } from '../constants/routes'
-import { readGuestAnswers } from '../utils/guestAnswers'
+import { hasGuestAnswerLocation, readGuestAnswers } from '../utils/guestAnswers'
 import { tokenStorage } from '../utils/token'
 
 export function Event() {
@@ -39,7 +39,7 @@ function EventDetail({ eventId }: { eventId: string }) {
     const guestAnswers = readGuestAnswers()
     return eventPins.map((pin) => {
       const answer = guestAnswers[pin.id]
-      return answer ? { ...pin, is_answered: true, is_correct: answer.is_correct } : pin
+      return hasGuestAnswerLocation(answer) ? { ...pin, is_answered: true, is_correct: answer.is_correct } : pin
     })
   }, [eventPins, signedIn])
 
