@@ -1,20 +1,15 @@
 import { useEffect, useRef } from 'react'
-import { divIcon, latLngBounds, map, marker, tileLayer } from 'leaflet'
+import { latLngBounds, marker } from 'leaflet'
 import type { EventPin } from '../api/generated'
 import { questionPath } from '../constants/routes'
-import 'leaflet/dist/leaflet.css'
-
-const tileUrl = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+import { mapPinIcon, openStreetMap } from '../utils/openStreetMap'
 
 export function EventMap({ pins, isFinished }: { pins: EventPin[]; isFinished: boolean }) {
   const container = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!container.current || pins.length === 0) return
-    const view = map(container.current, { scrollWheelZoom: false, maxZoom: 19 })
-
-    tileLayer(tileUrl, { maxZoom: 19, attribution }).addTo(view)
+    const view = openStreetMap(container.current)
     const bounds = latLngBounds(pins.map(({ coordinates }) => [coordinates.lat, coordinates.lng]))
     view.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 })
 
@@ -39,12 +34,7 @@ export function EventMap({ pins, isFinished }: { pins: EventPin[]; isFinished: b
       marker([pin.coordinates.lat, pin.coordinates.lng], {
         title: label,
         alt: label,
-        icon: divIcon({
-          className: pin.is_answered ? 'map-marker map-marker-answered' : 'map-marker',
-          iconSize: [32, 36],
-          iconAnchor: [16, 34],
-          popupAnchor: [0, -29],
-        }),
+        icon: mapPinIcon(pin.is_answered ? 'map-marker map-marker-answered' : 'map-marker'),
       }).addTo(view).bindPopup(popup)
     }
 

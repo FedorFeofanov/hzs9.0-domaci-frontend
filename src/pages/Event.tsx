@@ -57,9 +57,8 @@ function EventDetail({ eventId }: { eventId: string }) {
   const progressText = completed ? 'Reward claimed'
     : header.is_finished ? 'Event finished'
       : total === 0 ? 'Questions are coming soon'
-        : remaining === 0 ? 'All questions answered'
-          : remaining === 1 ? '1 question left before reward'
-            : remaining + ' questions left before reward'
+        : remaining === 1 ? '1 question left before reward'
+          : remaining + ' questions left before reward'
 
   return (
     <article className="event-page">
@@ -73,7 +72,14 @@ function EventDetail({ eventId }: { eventId: string }) {
       {pins.length > 0 && <EventMap key={header.id} pins={pins} isFinished={header.is_finished} />}
 
       <section className="event-progress" aria-label="Event progress">
-        {total > 0 ? (
+        {canClaim ? (signedIn ? (
+          <button className="action action-green claim-progress" type="button" disabled={claim.isPending}
+            onClick={() => claim.mutate({ eventId })}>
+            {claim.isPending ? 'Claiming…' : 'Claim ' + (header.prize_name || 'reward')}
+          </button>
+        ) : (
+          <Link className="action action-green claim-progress" to={ROUTES.PROFILE}>Sign in to claim your reward</Link>
+        )) : total > 0 ? (
           <div
             className="progress-track"
             role="progressbar"
@@ -96,12 +102,6 @@ function EventDetail({ eventId }: { eventId: string }) {
             <p>{claim.data.prize_name}</p>
           </div>
         )}
-        {canClaim && (signedIn
-          ? <button className="action action-green" type="button" disabled={claim.isPending}
-              onClick={() => claim.mutate({ eventId })}>
-              {claim.isPending ? 'Claiming…' : 'Claim ' + (header.prize_name || 'reward')}
-            </button>
-          : <Link className="action action-green" to={ROUTES.PROFILE}>Sign in to claim your reward</Link>)}
       </section>
     </article>
   )

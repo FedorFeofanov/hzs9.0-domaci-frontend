@@ -314,7 +314,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 @media (forced-colors: active) {
   .progress-track-label { color: CanvasText; }
 }
-.event-progress .action { margin-top: 1.15rem; }
+.claim-progress { display: flex; width: 100%; }
 .claimed-reward { display: flex; gap: .75rem; align-items: center; margin-top: 1rem; }
 
 .question-page { max-width: 48rem; margin-inline: auto; }
@@ -370,6 +370,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 
 .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
 .profile-identity { display: flex; align-items: center; gap: clamp(.85rem, 4vw, 1.65rem); min-width: 0; }
 .profile-avatar {
   display: grid;
