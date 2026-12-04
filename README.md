@@ -7,7 +7,7 @@ React + TypeScript + Vite. API-хуки и типы генерируются и�
 ```bash
 npm i
 cp .env.example .env
-# запустить бэк и в .env вписать адрес 
+# запустить бэк на порту 8000 или задать VITE_API_URL в .env
 npm run gen:api
 npm run dev
 ```
@@ -46,10 +46,14 @@ src/
   api/          client.ts (axios+токен), errors.ts, generated.ts (не трогать)
   utils/token.ts  единственное место, где работаем с токеном
   constants/    routes.ts, все пути тут
-  components/   Layout, ProtectedRoute, и другие компоненты
+  components/   общая разметка и компоненты
   pages/        страницы
-  App.tsx       роутер
+  App.tsx       подключение роутера
 ```
 
-Новая страница: создать в `pages/`, добавить путь в `constants/routes.ts`,
-добавить в роутер в `App.tsx` (закрытые страницы идут внутри `ProtectedRoute`).
+Маршруты объявлены в `src/constants/routes.ts`. Гости могут открывать события и QR-карточки.
+Вход, регистрация и синхронизация гостевых ответов находятся в профиле.
+
+Для входа через Google задай `VITE_GOOGLE_CLIENT_ID` и такой же `GOOGLE_CLIENT_ID` на бэкенде.
+По умолчанию карта использует тайлы OpenStreetMap. При необходимости задай шаблон
+`VITE_MAP_TILE_URL` для своего сервера тайлов на основе OpenStreetMap.

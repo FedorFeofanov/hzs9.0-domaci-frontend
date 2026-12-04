@@ -4,12 +4,17 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { Toaster, toast } from 'sonner'
 import { getErrorMessage } from './api/errors'
 import App from './App'
+import './index.css'
 
 const onError = (error: unknown) => toast.error(getErrorMessage(error))
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError }),
-  mutationCache: new MutationCache({ onError }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      if (!mutation.meta?.silent) onError(error)
+    },
+  }),
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 })
 

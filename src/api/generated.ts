@@ -25,9 +25,197 @@ import type {
 
 import { customInstance } from './client';
 import type { ErrorType } from './client';
+export type UserRole = typeof UserRole[keyof typeof UserRole];
+
+
+export const UserRole = {
+  admin: 'admin',
+  user: 'user',
+} as const;
+
+export interface AccountResponse {
+  id: string;
+  username: string;
+  email: string;
+  role: UserRole;
+}
+
+export interface AdminCreate {
+  /**
+     * @minLength 3
+     * @maxLength 50
+     */
+  username: string;
+  /** @maxLength 255 */
+  email: string;
+  /**
+     * @minLength 6
+     * @maxLength 72
+     */
+  password: string;
+}
+
+export interface AdminResponse {
+  id: string;
+  username: string;
+  email: string;
+  created_at: string;
+}
+
+export interface AnswerOptionCreate {
+  text: string;
+  is_correct: boolean;
+}
+
+export interface AnswerOptionResponse {
+  text: string;
+  is_correct: boolean;
+  id: string;
+}
+
 export interface AuthResponse {
   token: string;
-  user_id: string;
+  user: AccountResponse;
+}
+
+export interface BatchAnswer {
+  option_id: string;
+  card_id: string;
+}
+
+export type BatchAnswerResultStatus = typeof BatchAnswerResultStatus[keyof typeof BatchAnswerResultStatus];
+
+
+export const BatchAnswerResultStatus = {
+  created: 'created',
+  already_submitted: 'already_submitted',
+} as const;
+
+export interface BatchAnswerResult {
+  card_id: string;
+  is_correct: boolean;
+  correct_option_id: string;
+  status: BatchAnswerResultStatus;
+}
+
+export interface BatchSubmissionRequest {
+  /** @maxItems 50 */
+  submissions: BatchAnswer[];
+}
+
+export interface BatchSubmissionResponse {
+  synced_count: number;
+  results: BatchAnswerResult[];
+}
+
+export interface Coordinates {
+  /**
+     * @minimum -90
+     * @maximum 90
+     */
+  lat: number;
+  /**
+     * @minimum -180
+     * @maximum 180
+     */
+  lng: number;
+}
+
+export interface EventCreate {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  prize_name: string;
+  badge_image_base64: string;
+}
+
+export interface QuestionCardResponse {
+  id: string;
+  event_id: string;
+  coordinates: Coordinates;
+  picture_base64: string | null;
+  fact_text: string;
+  question_text: string;
+  answer_options: AnswerOptionResponse[];
+}
+
+export interface EventDetailResponse {
+  id: string;
+  name: string;
+  admin_id: string;
+  is_finished: boolean;
+  prize_name: string;
+  badge_image_base64: string;
+  created_at: string;
+  question_cards: QuestionCardResponse[];
+}
+
+export interface EventHeader {
+  id: string;
+  name: string;
+  is_finished: boolean;
+  prize_name: string | null;
+}
+
+export interface EventListResponse {
+  id: string;
+  name: string;
+  prize_name: string;
+  is_finished: boolean;
+  cards_count: number;
+  completions_count: number;
+}
+
+export interface EventPin {
+  id: string;
+  coordinates: Coordinates;
+  is_answered: boolean;
+  is_correct: boolean | null;
+}
+
+export interface EventProgress {
+  total_cards_count: number;
+  answered_count: number;
+  is_completed: boolean;
+}
+
+export interface EventResponse {
+  id: string;
+  name: string;
+  admin_id: string;
+  is_finished: boolean;
+  prize_name: string;
+  badge_image_base64: string;
+  created_at: string;
+}
+
+export interface EventUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name?: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  prize_name?: string;
+  badge_image_base64?: string;
+  is_finished?: boolean;
+}
+
+export interface GoogleSignInRequest {
+  /**
+     * @minLength 1
+     * @maxLength 8192
+     */
+  credential: string;
 }
 
 export type ValidationErrorCtx = { [key: string]: unknown };
@@ -45,8 +233,66 @@ export interface HTTPValidationError {
 }
 
 export interface LoginRequest {
-  nickname: string;
+  /** @maxLength 255 */
+  email: string;
   password: string;
+}
+
+export interface PrizeClaimResponse {
+  event_id: string;
+  prize_name: string;
+  badge_image_base64: string;
+}
+
+export interface PublicAnswerOption {
+  id: string;
+  text: string;
+}
+
+export interface PublicEvent {
+  total_cards_count: number;
+  answered_count: number;
+  is_completed: boolean;
+  id: string;
+  name: string;
+  is_finished: boolean;
+  prize_name: string | null;
+}
+
+export interface PublicEventDetail {
+  header: EventHeader;
+  progress: EventProgress;
+  pins: EventPin[];
+}
+
+export interface PublicQuestionCard {
+  id: string;
+  event_id: string;
+  is_finished: boolean;
+  fact_text: string;
+  question_text: string;
+  picture_base64: string | null;
+  options: PublicAnswerOption[];
+  already_answered: boolean;
+  is_correct: boolean | null;
+}
+
+export interface QuestionCardCreate {
+  coordinates: Coordinates;
+  picture_base64?: string | null;
+  fact_text: string;
+  question_text: string;
+  /** @minItems 2 */
+  options: AnswerOptionCreate[];
+}
+
+export interface QuestionCardUpdate {
+  coordinates?: Coordinates;
+  picture_base64?: string | null;
+  fact_text?: string;
+  question_text?: string;
+  /** @minItems 2 */
+  options?: AnswerOptionCreate[];
 }
 
 export interface RegisterRequest {
@@ -54,7 +300,9 @@ export interface RegisterRequest {
      * @minLength 3
      * @maxLength 50
      */
-  nickname: string;
+  username: string;
+  /** @maxLength 255 */
+  email: string;
   /**
      * @minLength 6
      * @maxLength 72
@@ -62,10 +310,21 @@ export interface RegisterRequest {
   password: string;
 }
 
-export interface UserResponse {
-  id: string;
-  nickname: string;
-  created_at: string;
+export interface RewardResponse {
+  event_id: string;
+  event_name: string;
+  prize_name: string;
+  badge_image_base64: string;
+}
+
+export interface SubmitAnswerRequest {
+  option_id: string;
+}
+
+export interface SubmitAnswerResponse {
+  is_correct: boolean;
+  correct_option_id: string;
+  event_id: string;
 }
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -97,7 +356,7 @@ export const register = (
 
 
       return customInstance<AuthResponse>(
-      {url: `/auth/register`, method: 'POST',
+      {url: `/api/v1/auth/register`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: registerRequest, signal
     },
@@ -163,7 +422,7 @@ export const login = (
 
 
       return customInstance<AuthResponse>(
-      {url: `/auth/login`, method: 'POST',
+      {url: `/api/v1/auth/login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: loginRequest, signal
     },
@@ -220,16 +479,18 @@ export const useLogin = <TError = ErrorType<HTTPValidationError>,
     }
 
 /**
- * @summary Me
+ * @summary Login With Google
  */
-export const me = (
-
+export const loginWithGoogle = (
+    googleSignInRequest: GoogleSignInRequest,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
 
 
-      return customInstance<UserResponse>(
-      {url: `/users/me`, method: 'GET', signal
+      return customInstance<AuthResponse>(
+      {url: `/api/v1/auth/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleSignInRequest, signal
     },
       options);
     }
@@ -237,71 +498,1544 @@ export const me = (
 
 
 
-export const getMeQueryKey = () => {
+export const getLoginWithGoogleMutationKey = () => ['loginWithGoogle'] as const;
+
+export const getLoginWithGoogleMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext> => {
+
+const mutationKey = getLoginWithGoogleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof loginWithGoogle>>, LoginWithGoogleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  loginWithGoogle(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LoginWithGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof loginWithGoogle>>>
+    export type LoginWithGoogleMutationBody = GoogleSignInRequest
+    export type LoginWithGoogleMutationError = ErrorType<HTTPValidationError>
+    export type LoginWithGoogleMutationVariables = {data: GoogleSignInRequest}
+
+    /** @summary Login With Google */
+export const useLoginWithGoogle = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginWithGoogle>>, TError,LoginWithGoogleMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof loginWithGoogle>>,
+        TError,
+        LoginWithGoogleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLoginWithGoogleMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Current Account
+ */
+export const getCurrentAccount = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AccountResponse>(
+      {url: `/api/v1/auth/me`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetCurrentAccountQueryKey = () => {
     return [
-    `/users/me`
+    `/api/v1/auth/me`
     ] as const;
     }
 
 
-export const getMeQueryOptions = <TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetCurrentAccountQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentAccount>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getMeQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetCurrentAccountQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof me>>> = ({ signal }) => me(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentAccount>>> = ({ signal }) => getCurrentAccount(requestOptions, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type MeQueryResult = NonNullable<Awaited<ReturnType<typeof me>>>
-export type MeQueryError = ErrorType<unknown>
+export type GetCurrentAccountQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentAccount>>>
+export type GetCurrentAccountQueryError = ErrorType<unknown>
 
 
-/** @summary Me */
-export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>> & Pick<
+/** @summary Get Current Account */
+export function useGetCurrentAccount<TData = Awaited<ReturnType<typeof getCurrentAccount>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof me>>,
+          Awaited<ReturnType<typeof getCurrentAccount>>,
           TError,
-          Awaited<ReturnType<typeof me>>
+          Awaited<ReturnType<typeof getCurrentAccount>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
-export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>> & Pick<
+/** @summary Get Current Account */
+export function useGetCurrentAccount<TData = Awaited<ReturnType<typeof getCurrentAccount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof me>>,
+          Awaited<ReturnType<typeof getCurrentAccount>>,
           TError,
-          Awaited<ReturnType<typeof me>>
+          Awaited<ReturnType<typeof getCurrentAccount>>
         > , 'initialData'
       >, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
-export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+/** @summary Get Current Account */
+export function useGetCurrentAccount<TData = Awaited<ReturnType<typeof getCurrentAccount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Me */
-export function useMe<TData = Awaited<ReturnType<typeof me>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof me>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+/** @summary Get Current Account */
+export function useGetCurrentAccount<TData = Awaited<ReturnType<typeof getCurrentAccount>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentAccount>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getMeQueryOptions(options)
+  const queryOptions = getGetCurrentAccountQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+/**
+ * @summary List My Rewards
+ */
+export const listMyRewards = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<RewardResponse[]>(
+      {url: `/api/v1/users/me/rewards`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListMyRewardsQueryKey = () => {
+    return [
+    `/api/v1/users/me/rewards`
+    ] as const;
+    }
+
+
+export const getListMyRewardsQueryOptions = <TData = Awaited<ReturnType<typeof listMyRewards>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyRewardsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyRewards>>> = ({ signal }) => listMyRewards(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyRewardsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyRewards>>>
+export type ListMyRewardsQueryError = ErrorType<unknown>
+
+
+/** @summary List My Rewards */
+export function useListMyRewards<TData = Awaited<ReturnType<typeof listMyRewards>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyRewards>>,
+          TError,
+          Awaited<ReturnType<typeof listMyRewards>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List My Rewards */
+export function useListMyRewards<TData = Awaited<ReturnType<typeof listMyRewards>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyRewards>>,
+          TError,
+          Awaited<ReturnType<typeof listMyRewards>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List My Rewards */
+export function useListMyRewards<TData = Awaited<ReturnType<typeof listMyRewards>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List My Rewards */
+export function useListMyRewards<TData = Awaited<ReturnType<typeof listMyRewards>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyRewards>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyRewardsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary List Admin Events
+ */
+export const listAdminEvents = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<EventListResponse[]>(
+      {url: `/api/v1/admin/events`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListAdminEventsQueryKey = () => {
+    return [
+    `/api/v1/admin/events`
+    ] as const;
+    }
+
+
+export const getListAdminEventsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminEvents>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminEventsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminEvents>>> = ({ signal }) => listAdminEvents(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminEvents>>>
+export type ListAdminEventsQueryError = ErrorType<unknown>
+
+
+/** @summary List Admin Events */
+export function useListAdminEvents<TData = Awaited<ReturnType<typeof listAdminEvents>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admin Events */
+export function useListAdminEvents<TData = Awaited<ReturnType<typeof listAdminEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admin Events */
+export function useListAdminEvents<TData = Awaited<ReturnType<typeof listAdminEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admin Events */
+export function useListAdminEvents<TData = Awaited<ReturnType<typeof listAdminEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminEventsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Admin Event
+ */
+export const createAdminEvent = (
+    eventCreate: EventCreate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<EventResponse>(
+      {url: `/api/v1/admin/events`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: eventCreate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getCreateAdminEventMutationKey = () => ['createAdminEvent'] as const;
+
+export const getCreateAdminEventMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminEvent>>, TError,CreateAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminEvent>>, TError,CreateAdminEventMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminEvent>>, CreateAdminEventMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminEvent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminEventMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminEvent>>>
+    export type CreateAdminEventMutationBody = EventCreate
+    export type CreateAdminEventMutationError = ErrorType<HTTPValidationError>
+    export type CreateAdminEventMutationVariables = {data: EventCreate}
+
+    /** @summary Create Admin Event */
+export const useCreateAdminEvent = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminEvent>>, TError,CreateAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminEvent>>,
+        TError,
+        CreateAdminEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminEventMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Admin Event
+ */
+export const getAdminEvent = (
+    eventId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<EventDetailResponse>(
+      {url: `/api/v1/admin/events/${eventId}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetAdminEventQueryKey = (eventId: string,) => {
+    return [
+    `/api/v1/admin/events/${eventId}`
+    ] as const;
+    }
+
+
+export const getGetAdminEventQueryOptions = <TData = Awaited<ReturnType<typeof getAdminEvent>>, TError = ErrorType<HTTPValidationError>>(eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminEventQueryKey(eventId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminEvent>>> = ({ signal }) => getAdminEvent(eventId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminEventQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminEvent>>>
+export type GetAdminEventQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Admin Event */
+export function useGetAdminEvent<TData = Awaited<ReturnType<typeof getAdminEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Event */
+export function useGetAdminEvent<TData = Awaited<ReturnType<typeof getAdminEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Event */
+export function useGetAdminEvent<TData = Awaited<ReturnType<typeof getAdminEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Event */
+export function useGetAdminEvent<TData = Awaited<ReturnType<typeof getAdminEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminEventQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Admin Event
+ */
+export const updateAdminEvent = (
+    eventId: string,
+    eventUpdate: EventUpdate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<EventResponse>(
+      {url: `/api/v1/admin/events/${eventId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: eventUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getUpdateAdminEventMutationKey = () => ['updateAdminEvent'] as const;
+
+export const getUpdateAdminEventMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminEvent>>, TError,UpdateAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminEvent>>, TError,UpdateAdminEventMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminEvent>>, UpdateAdminEventMutationVariables> = (props) => {
+          const {eventId,data} = props ?? {};
+
+          return  updateAdminEvent(eventId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminEventMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminEvent>>>
+    export type UpdateAdminEventMutationBody = EventUpdate
+    export type UpdateAdminEventMutationError = ErrorType<HTTPValidationError>
+    export type UpdateAdminEventMutationVariables = {eventId: string;data: EventUpdate}
+
+    /** @summary Update Admin Event */
+export const useUpdateAdminEvent = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminEvent>>, TError,UpdateAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminEvent>>,
+        TError,
+        UpdateAdminEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminEventMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete Admin Event
+ */
+export const deleteAdminEvent = (
+    eventId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/api/v1/admin/events/${eventId}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getDeleteAdminEventMutationKey = () => ['deleteAdminEvent'] as const;
+
+export const getDeleteAdminEventMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminEvent>>, TError,DeleteAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminEvent>>, TError,DeleteAdminEventMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminEventMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminEvent>>, DeleteAdminEventMutationVariables> = (props) => {
+          const {eventId} = props ?? {};
+
+          return  deleteAdminEvent(eventId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminEventMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminEvent>>>
+
+    export type DeleteAdminEventMutationError = ErrorType<HTTPValidationError>
+    export type DeleteAdminEventMutationVariables = {eventId: string}
+
+    /** @summary Delete Admin Event */
+export const useDeleteAdminEvent = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminEvent>>, TError,DeleteAdminEventMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminEvent>>,
+        TError,
+        DeleteAdminEventMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminEventMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Admin Card
+ */
+export const createAdminCard = (
+    eventId: string,
+    questionCardCreate: QuestionCardCreate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<QuestionCardResponse>(
+      {url: `/api/v1/admin/events/${eventId}/cards`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: questionCardCreate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getCreateAdminCardMutationKey = () => ['createAdminCard'] as const;
+
+export const getCreateAdminCardMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminCard>>, TError,CreateAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminCard>>, TError,CreateAdminCardMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminCard>>, CreateAdminCardMutationVariables> = (props) => {
+          const {eventId,data} = props ?? {};
+
+          return  createAdminCard(eventId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminCardMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminCard>>>
+    export type CreateAdminCardMutationBody = QuestionCardCreate
+    export type CreateAdminCardMutationError = ErrorType<HTTPValidationError>
+    export type CreateAdminCardMutationVariables = {eventId: string;data: QuestionCardCreate}
+
+    /** @summary Create Admin Card */
+export const useCreateAdminCard = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminCard>>, TError,CreateAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminCard>>,
+        TError,
+        CreateAdminCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminCardMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Update Admin Card
+ */
+export const updateAdminCard = (
+    cardId: string,
+    questionCardUpdate: QuestionCardUpdate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<QuestionCardResponse>(
+      {url: `/api/v1/admin/cards/${cardId}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: questionCardUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getUpdateAdminCardMutationKey = () => ['updateAdminCard'] as const;
+
+export const getUpdateAdminCardMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminCard>>, TError,UpdateAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminCard>>, TError,UpdateAdminCardMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminCard>>, UpdateAdminCardMutationVariables> = (props) => {
+          const {cardId,data} = props ?? {};
+
+          return  updateAdminCard(cardId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminCardMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminCard>>>
+    export type UpdateAdminCardMutationBody = QuestionCardUpdate
+    export type UpdateAdminCardMutationError = ErrorType<HTTPValidationError>
+    export type UpdateAdminCardMutationVariables = {cardId: string;data: QuestionCardUpdate}
+
+    /** @summary Update Admin Card */
+export const useUpdateAdminCard = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminCard>>, TError,UpdateAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminCard>>,
+        TError,
+        UpdateAdminCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminCardMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete Admin Card
+ */
+export const deleteAdminCard = (
+    cardId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<void>(
+      {url: `/api/v1/admin/cards/${cardId}`, method: 'DELETE', signal
+    },
+      options);
+    }
+
+
+
+
+export const getDeleteAdminCardMutationKey = () => ['deleteAdminCard'] as const;
+
+export const getDeleteAdminCardMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminCard>>, TError,DeleteAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminCard>>, TError,DeleteAdminCardMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminCard>>, DeleteAdminCardMutationVariables> = (props) => {
+          const {cardId} = props ?? {};
+
+          return  deleteAdminCard(cardId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminCardMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminCard>>>
+
+    export type DeleteAdminCardMutationError = ErrorType<HTTPValidationError>
+    export type DeleteAdminCardMutationVariables = {cardId: string}
+
+    /** @summary Delete Admin Card */
+export const useDeleteAdminCard = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminCard>>, TError,DeleteAdminCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminCard>>,
+        TError,
+        DeleteAdminCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminCardMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Admin Card Qr
+ */
+export const getAdminCardQr = (
+    cardId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<Blob>(
+      {url: `/api/v1/admin/cards/${cardId}/qr`, method: 'GET',
+        responseType: 'blob', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetAdminCardQrQueryKey = (cardId: string,) => {
+    return [
+    `/api/v1/admin/cards/${cardId}/qr`
+    ] as const;
+    }
+
+
+export const getGetAdminCardQrQueryOptions = <TData = Awaited<ReturnType<typeof getAdminCardQr>>, TError = ErrorType<HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminCardQrQueryKey(cardId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminCardQr>>> = ({ signal }) => getAdminCardQr(cardId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cardId !== null && cardId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminCardQrQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminCardQr>>>
+export type GetAdminCardQrQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Admin Card Qr */
+export function useGetAdminCardQr<TData = Awaited<ReturnType<typeof getAdminCardQr>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminCardQr>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminCardQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Card Qr */
+export function useGetAdminCardQr<TData = Awaited<ReturnType<typeof getAdminCardQr>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminCardQr>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminCardQr>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Card Qr */
+export function useGetAdminCardQr<TData = Awaited<ReturnType<typeof getAdminCardQr>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Admin Card Qr */
+export function useGetAdminCardQr<TData = Awaited<ReturnType<typeof getAdminCardQr>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminCardQr>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminCardQrQueryOptions(cardId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary List Admins
+ */
+export const listAdmins = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminResponse[]>(
+      {url: `/api/v1/admin/admins`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListAdminsQueryKey = () => {
+    return [
+    `/api/v1/admin/admins`
+    ] as const;
+    }
+
+
+export const getListAdminsQueryOptions = <TData = Awaited<ReturnType<typeof listAdmins>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdmins>>> = ({ signal }) => listAdmins(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdmins>>>
+export type ListAdminsQueryError = ErrorType<unknown>
+
+
+/** @summary List Admins */
+export function useListAdmins<TData = Awaited<ReturnType<typeof listAdmins>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdmins>>,
+          TError,
+          Awaited<ReturnType<typeof listAdmins>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admins */
+export function useListAdmins<TData = Awaited<ReturnType<typeof listAdmins>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdmins>>,
+          TError,
+          Awaited<ReturnType<typeof listAdmins>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admins */
+export function useListAdmins<TData = Awaited<ReturnType<typeof listAdmins>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Admins */
+export function useListAdmins<TData = Awaited<ReturnType<typeof listAdmins>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Admin
+ */
+export const createAdmin = (
+    adminCreate: AdminCreate,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminResponse>(
+      {url: `/api/v1/admin/admins`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: adminCreate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getCreateAdminMutationKey = () => ['createAdmin'] as const;
+
+export const getCreateAdminMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdmin>>, TError,CreateAdminMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdmin>>, TError,CreateAdminMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdmin>>, CreateAdminMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdmin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminMutationResult = NonNullable<Awaited<ReturnType<typeof createAdmin>>>
+    export type CreateAdminMutationBody = AdminCreate
+    export type CreateAdminMutationError = ErrorType<HTTPValidationError>
+    export type CreateAdminMutationVariables = {data: AdminCreate}
+
+    /** @summary Create Admin */
+export const useCreateAdmin = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdmin>>, TError,CreateAdminMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createAdmin>>,
+        TError,
+        CreateAdminMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Submit Card Batch
+ */
+export const submitCardBatch = (
+    batchSubmissionRequest: BatchSubmissionRequest,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<BatchSubmissionResponse>(
+      {url: `/api/v1/cards/submit/batch`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: batchSubmissionRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getSubmitCardBatchMutationKey = () => ['submitCardBatch'] as const;
+
+export const getSubmitCardBatchMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext> => {
+
+const mutationKey = getSubmitCardBatchMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCardBatch>>, SubmitCardBatchMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitCardBatch(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCardBatchMutationResult = NonNullable<Awaited<ReturnType<typeof submitCardBatch>>>
+    export type SubmitCardBatchMutationBody = BatchSubmissionRequest
+    export type SubmitCardBatchMutationError = ErrorType<HTTPValidationError>
+    export type SubmitCardBatchMutationVariables = {data: BatchSubmissionRequest}
+
+    /** @summary Submit Card Batch */
+export const useSubmitCardBatch = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCardBatch>>, TError,SubmitCardBatchMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitCardBatch>>,
+        TError,
+        SubmitCardBatchMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCardBatchMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Card
+ */
+export const getCard = (
+    cardId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PublicQuestionCard>(
+      {url: `/api/v1/cards/${cardId}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetCardQueryKey = (cardId: string,) => {
+    return [
+    `/api/v1/cards/${cardId}`
+    ] as const;
+    }
+
+
+export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCardQueryKey(cardId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCard>>> = ({ signal }) => getCard(cardId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: cardId !== null && cardId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCardQueryResult = NonNullable<Awaited<ReturnType<typeof getCard>>>
+export type GetCardQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Card */
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCard>>,
+          TError,
+          Awaited<ReturnType<typeof getCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Card */
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCard>>,
+          TError,
+          Awaited<ReturnType<typeof getCard>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Card */
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Card */
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
+ cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCardQueryOptions(cardId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Submit Card
+ */
+export const submitCard = (
+    cardId: string,
+    submitAnswerRequest: SubmitAnswerRequest,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<SubmitAnswerResponse>(
+      {url: `/api/v1/cards/${cardId}/submit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: submitAnswerRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getSubmitCardMutationKey = () => ['submitCard'] as const;
+
+export const getSubmitCardMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext> => {
+
+const mutationKey = getSubmitCardMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitCard>>, SubmitCardMutationVariables> = (props) => {
+          const {cardId,data} = props ?? {};
+
+          return  submitCard(cardId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitCardMutationResult = NonNullable<Awaited<ReturnType<typeof submitCard>>>
+    export type SubmitCardMutationBody = SubmitAnswerRequest
+    export type SubmitCardMutationError = ErrorType<HTTPValidationError>
+    export type SubmitCardMutationVariables = {cardId: string;data: SubmitAnswerRequest}
+
+    /** @summary Submit Card */
+export const useSubmitCard = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitCard>>, TError,SubmitCardMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitCard>>,
+        TError,
+        SubmitCardMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitCardMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary List Events
+ */
+export const listEvents = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PublicEvent[]>(
+      {url: `/api/v1/events/`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListEventsQueryKey = () => {
+    return [
+    `/api/v1/events/`
+    ] as const;
+    }
+
+
+export const getListEventsQueryOptions = <TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListEventsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listEvents>>> = ({ signal }) => listEvents(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listEvents>>>
+export type ListEventsQueryError = ErrorType<unknown>
+
+
+/** @summary List Events */
+export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Events */
+export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Events */
+export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Events */
+export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListEventsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Event
+ */
+export const getEvent = (
+    eventId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PublicEventDetail>(
+      {url: `/api/v1/events/${eventId}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetEventQueryKey = (eventId: string,) => {
+    return [
+    `/api/v1/events/${eventId}`
+    ] as const;
+    }
+
+
+export const getGetEventQueryOptions = <TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetEventQueryKey(eventId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getEvent>>> = ({ signal }) => getEvent(eventId, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetEventQueryResult = NonNullable<Awaited<ReturnType<typeof getEvent>>>
+export type GetEventQueryError = ErrorType<HTTPValidationError>
+
+
+/** @summary Get Event */
+export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Event */
+export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getEvent>>,
+          TError,
+          Awaited<ReturnType<typeof getEvent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Event */
+export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Event */
+export function useGetEvent<TData = Awaited<ReturnType<typeof getEvent>>, TError = ErrorType<HTTPValidationError>>(
+ eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvent>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetEventQueryOptions(eventId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Claim Event Prize
+ */
+export const claimEventPrize = (
+    eventId: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<PrizeClaimResponse>(
+      {url: `/api/v1/events/${eventId}/claim`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getClaimEventPrizeMutationKey = () => ['claimEventPrize'] as const;
+
+export const getClaimEventPrizeMutationOptions = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimEventPrize>>, TError,ClaimEventPrizeMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimEventPrize>>, TError,ClaimEventPrizeMutationVariables, TContext> => {
+
+const mutationKey = getClaimEventPrizeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimEventPrize>>, ClaimEventPrizeMutationVariables> = (props) => {
+          const {eventId} = props ?? {};
+
+          return  claimEventPrize(eventId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimEventPrizeMutationResult = NonNullable<Awaited<ReturnType<typeof claimEventPrize>>>
+
+    export type ClaimEventPrizeMutationError = ErrorType<HTTPValidationError>
+    export type ClaimEventPrizeMutationVariables = {eventId: string}
+
+    /** @summary Claim Event Prize */
+export const useClaimEventPrize = <TError = ErrorType<HTTPValidationError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimEventPrize>>, TError,ClaimEventPrizeMutationVariables, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof claimEventPrize>>,
+        TError,
+        ClaimEventPrizeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClaimEventPrizeMutationOptions(options), queryClient);
+    }
