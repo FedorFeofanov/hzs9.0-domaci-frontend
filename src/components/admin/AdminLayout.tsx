@@ -9,7 +9,6 @@ import './admin.css'
 
 export function AdminLayout() {
   const inEvents = useMatch({ path: ROUTES.ADMIN_EVENTS, end: false })
-  const onEventsList = useMatch(ROUTES.ADMIN_EVENTS)
   const signedIn = Boolean(tokenStorage.get())
   const account = useGetCurrentAccount({ query: { enabled: signedIn, refetchOnMount: 'always' } })
   const sessionExpired = isAxiosError(account.error) && account.error.response?.status === 401
@@ -38,10 +37,10 @@ export function AdminLayout() {
 
   return (
     <div className="admin-area">
-      {(isAdmin || !onEventsList) && (
+      {isAdmin && (
         <nav className="admin-nav" aria-label="Administration">
           <NavLink to={ROUTES.ADMIN_EVENTS}>Events</NavLink>
-          {isAdmin && <NavLink to={ROUTES.ADMIN_ACCOUNTS}>Accounts</NavLink>}
+          <NavLink to={ROUTES.ADMIN_ACCOUNTS}>Accounts</NavLink>
         </nav>
       )}
       <Outlet />

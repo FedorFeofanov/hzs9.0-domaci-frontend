@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { FormError } from './FormError'
+import { FormError } from '../FormError'
 
 interface ConfirmDeleteProps {
   title: string
