@@ -14,7 +14,10 @@ export function EventList({ title, events }: { title: string; events: PublicEven
       <ul>
         {events.map((event) => (
           <li key={event.id}>
-            <Link className="event-row" to={eventPath(event.id)}>
+            <Link
+              className={event.is_finished ? 'event-row' : 'event-row event-row-open'}
+              to={eventPath(event.id)}
+            >
               <EventBadge />
               <span className="event-row-name">{event.name}</span>
               <span className="event-state">{event.is_finished ? 'Finished' : 'Open'}</span>

@@ -40,12 +40,14 @@ export function Home() {
         <section aria-label="Events">
           {featured && (
             <Link className="featured-event" to={eventPath(featured.id)}>
-              <EventBadge />
-              <div>
-                <span className="featured-label">Featured event</span>
-                <h2>{featured.name}</h2>
+              <div className="featured-event-content">
+                <EventBadge />
+                <div>
+                  <span className="featured-label">Featured event</span>
+                  <h2>{featured.name}</h2>
+                </div>
+                <Icon name="arrow" />
               </div>
-              <Icon name="arrow" />
             </Link>
           )}
           <EventList title="Open events" events={otherEvents} />
