@@ -419,7 +419,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .form-error { display: block; color: var(--wrong); line-height: 1.4; }
 
 .auth-panel { max-width: 26rem; display: grid; gap: .75rem; margin-top: 1.75rem; }
-.auth-panel p, .sync-panel p { color: var(--muted); line-height: 1.5; }
+.auth-panel p { color: var(--muted); line-height: 1.5; }
 .auth-panel fieldset { display: grid; gap: .8rem; border: 0; padding: 0; margin: 0; min-width: 0; }
 .auth-panel label { display: grid; gap: .3rem; font-weight: 600; }
 .auth-panel input {
@@ -432,7 +432,6 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   padding: .45rem .6rem;
   font-weight: 400;
 }
-.sync-panel { display: grid; gap: .55rem; justify-items: start; margin-top: 1.2rem; }
 
 @media (max-width: 38rem) {
   .shell { width: calc(100% - 2rem); }
