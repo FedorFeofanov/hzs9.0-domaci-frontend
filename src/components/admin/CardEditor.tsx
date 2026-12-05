@@ -72,12 +72,6 @@ export function CardEditor({ initial, eventCards, busy, error, onSave, onCancel 
   return (
     <form className="admin-form" onSubmit={submit}>
       <fieldset disabled={busy || reading}>
-        <label>Question text
-          <textarea name="question" rows={2} defaultValue={initial?.question_text} required />
-        </label>
-        <label>Fact text
-          <textarea name="fact" rows={5} defaultValue={initial?.fact_text} />
-        </label>
         <CardLocationPicker
           value={coordinates}
           otherStops={otherStops}
@@ -85,6 +79,12 @@ export function CardEditor({ initial, eventCards, busy, error, onSave, onCancel 
           onChange={setCoordinates}
         />
         <ImageField label="Card image" image={image} removable onChange={setImage} onReading={setReading} />
+        <label>Fact text
+          <textarea name="fact" rows={5} defaultValue={initial?.fact_text} />
+        </label>
+        <label>Question text
+          <textarea name="question" rows={2} defaultValue={initial?.question_text} required />
+        </label>
 
         <fieldset className="admin-options">
           <legend>Answer options</legend>

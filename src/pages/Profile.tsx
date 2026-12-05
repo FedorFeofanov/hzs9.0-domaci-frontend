@@ -23,7 +23,7 @@ function ProfileIdentity({ username, email }: { username: string; email?: string
   return (
     <div className="profile-identity">
       <div className="profile-avatar" aria-hidden="true">
-        {email ? initials : <Icon name="user" />}
+        {email ? <span className="profile-initials">{initials}</span> : <Icon name="user" />}
       </div>
       <div>
         <h1>{username}</h1>
@@ -52,7 +52,7 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
           {role === UserRole.organizer && (
             <Link className="action action-outline" to={ROUTES.ADMIN_EVENTS}>Manage events</Link>
           )}
-          <button className="text-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
+          <button className="text-button sign-out-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
         </div>
       </div>
 
