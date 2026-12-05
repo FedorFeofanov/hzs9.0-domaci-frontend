@@ -45,6 +45,7 @@
 .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .admin-access-message { color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
 .admin-section { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding-top: 1.05rem; }
+.admin-section-no-divider { border-top: 0; margin-top: 1.1rem; padding-top: 0; }
 .admin-section h2, .admin-dialog h2 {
   font-size: clamp(1.4rem, 3.2vw, 1.85rem);
   font-weight: 400;
