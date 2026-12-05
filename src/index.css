@@ -88,6 +88,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .action-primary:hover:not(:disabled) { background: var(--violet-deep); }
 .action-green { background: var(--green); }
 .action-green:hover:not(:disabled) { background: #085e34; }
+.action-green:disabled { background: #a7a7b0; opacity: 1; }
 .action-outline { color: var(--violet); border-color: var(--violet); background: #fff; }
 .action-outline:hover:not(:disabled) { background: var(--violet-tint); }
 .text-button {
@@ -329,7 +330,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   overflow-wrap: anywhere;
   color: var(--muted);
 }
-.question-image { width: 100%; aspect-ratio: 2.3; object-fit: cover; display: block; background: var(--violet-tint); }
+.question-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center; display: block; background: var(--violet-tint); }
 .quiz { border-top: 2px solid var(--violet); margin-top: 1.55rem; padding-top: 1.15rem; }
 .quiz h1 {
   font-size: calc(clamp(1.65rem, 4vw, 2.45rem) - 1pt);
@@ -364,13 +365,10 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .quiz-feedback p { margin-top: .65rem; }
 .text-success { color: var(--green); font-weight: 600; }
 .continue-link { display: flex; width: 100%; margin-top: 1.25rem; min-height: 3.4rem; }
-.continue-link:disabled {
-  background: #a7a7b0;
-  opacity: 1;
-}
 
 .profile-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+.sign-out-button { color: #c81045; }
 .profile-identity { display: flex; align-items: center; gap: clamp(.85rem, 4vw, 1.65rem); min-width: 0; }
 .profile-avatar {
   display: grid;
@@ -382,6 +380,16 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   aspect-ratio: 1;
   font-weight: 300;
   font-size: clamp(1.85rem, 8vw, 3.8rem);
+}
+.profile-initials {
+  line-height: 1;
+  transform: translateY(-.06em);
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .profile-initials {
+    text-box: trim-both cap alphabetic;
+    transform: none;
+  }
 }
 .profile-identity h1 { font-size: clamp(2.25rem, 6.5vw, 4.4rem); }
 .profile-identity p { color: var(--muted); margin-top: .3rem; overflow-wrap: anywhere; }
