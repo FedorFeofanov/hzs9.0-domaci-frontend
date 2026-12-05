@@ -1,7 +1,8 @@
+import { useEffect, useId } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import {
-  getCard,
   getGetCardQueryKey,
   getGetEventQueryKey,
   getListEventsQueryKey,
@@ -31,31 +32,17 @@ function QuestionCard({ cardId }: { cardId: string }) {
   const sessionToken = tokenStorage.get()
   const signedIn = Boolean(sessionToken)
   const queryClient = useQueryClient()
-  const cardQueryKey = getGetCardQueryKey(cardId)
-  const query = useGetCard<PublicQuestionCard, Error>(cardId, {
-    query: {
-      gcTime: 0,
-      refetchOnMount: 'always',
-      meta: { silent: true },
-      queryFn: async ({ signal }) => {
-        const { lat, lng } = await requestPlayerLocation()
-        signal.throwIfAborted()
-        return getCard(cardId, {
-          headers: {
-            'X-User-Latitude': String(lat),
-            'X-User-Longitude': String(lng),
-          },
-        }, signal)
-      },
-    },
-  })
+  const query = useGetCard(cardId)
+  const locationToastId = useId()
   const savedGuestAnswer = signedIn ? undefined : readGuestAnswers()[cardId]
   const guestAnswer = hasGuestAnswerLocation(savedGuestAnswer) ? savedGuestAnswer : undefined
   const submit = useMutation({
     meta: { silent: true },
     mutationFn: async (optionId: string) => {
       const coordinates = await requestPlayerLocation()
-      if (tokenStorage.get() !== sessionToken) throw new PlayerLocationError('Your session changed. Reopen the question to continue.')
+      if (tokenStorage.get() !== sessionToken) {
+        throw new PlayerLocationError('Your session changed. Reopen the question to continue.')
+      }
       const data = { option_id: optionId, coordinates }
       const result = await submitCard(cardId, data)
       if (!signedIn) rememberGuestAnswer({ card_id: cardId, ...data }, result)
@@ -63,7 +50,7 @@ function QuestionCard({ cardId }: { cardId: string }) {
       return result
     },
     onSuccess: (result) => {
-      queryClient.setQueryData<PublicQuestionCard>(cardQueryKey, (card) =>
+      queryClient.setQueryData<PublicQuestionCard>(getGetCardQueryKey(cardId), (card) =>
         card && { ...card, already_answered: true, is_correct: result.is_correct },
       )
       void queryClient.invalidateQueries({ queryKey: getGetEventQueryKey(result.event_id) })
@@ -71,13 +58,21 @@ function QuestionCard({ cardId }: { cardId: string }) {
     },
   })
 
-  if (query.isFetching) return <PageMessage>Checking your location…</PageMessage>
-  if (query.isError || isQuestionTooFar(submit.error)) {
-    const error = query.error ?? submit.error
-    const message = error instanceof PlayerLocationError ? error.message
-      : isQuestionTooFar(error) ? 'Move closer to this stop to play.'
-        : 'We couldn’t load this question.'
-    return <PageMessage onRetry={() => { submit.reset(); void query.refetch() }}>{message}</PageMessage>
+  const tooFar = isQuestionTooFar(submit.error)
+  useEffect(() => {
+    if (submit.isPending) {
+      toast.loading('Checking your location and answer…', { id: locationToastId })
+    } else if (tooFar) {
+      toast.error('Move closer to this stop to submit your answer.', { id: locationToastId })
+    } else {
+      toast.dismiss(locationToastId)
+    }
+  }, [locationToastId, submit.isPending, tooFar])
+
+  useEffect(() => () => { toast.dismiss(locationToastId) }, [locationToastId])
+
+  if (query.isError && !query.data) {
+    return <PageMessage onRetry={() => void query.refetch()}>We couldn’t load this question.</PageMessage>
   }
   if (!query.data) return <PageMessage>Loading question…</PageMessage>
 
@@ -87,6 +82,8 @@ function QuestionCard({ cardId }: { cardId: string }) {
   const answered = card.already_answered || Boolean(result)
   const correct = result?.is_correct ?? card.is_correct
   const finished = card.is_finished || getErrorMessage(submit.error) === 'Event is finished'
+  const submissionError = submit.error instanceof PlayerLocationError ? submit.error.message
+    : getErrorMessage(submit.error)
 
   return (
     <article className="question-page">
@@ -118,10 +115,7 @@ function QuestionCard({ cardId }: { cardId: string }) {
         </div>
 
         <div className="quiz-feedback" role="status">
-          {submit.isPending && <p>Checking your location and answer…</p>}
-          {submit.isError && !finished && (
-            <p>{submit.error instanceof PlayerLocationError ? submit.error.message : getErrorMessage(submit.error)}</p>
-          )}
+          {submit.isError && !finished && !tooFar && <p>{submissionError}</p>}
           {answered && <p className={correct ? 'text-success' : ''}>{correct ? 'Correct!' : 'Incorrect answer.'}</p>}
           {finished && <p>This event has finished.</p>}
         </div>
