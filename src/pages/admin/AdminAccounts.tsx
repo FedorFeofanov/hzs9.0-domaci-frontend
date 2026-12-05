@@ -4,13 +4,15 @@ import {
   createAdmin,
   createOrganizer,
   getListAdminsQueryKey,
+  getListOrganizersQueryKey,
   register,
   useListAdmins,
+  useListOrganizers,
   UserRole,
   type RegisterRequest,
 } from '../../api/generated'
 import { getErrorMessage } from '../../api/errors'
-import { PageMessage } from '../../components/PageMessage'
+import { AccountList } from '../../components/admin/AccountList'
 import { AdminPageHeading } from '../../components/admin/AdminPageHeading'
 import { FormError } from '../../components/FormError'
 import { accountSchema } from '../../utils/formSchemas'
@@ -28,6 +30,7 @@ export function AdminAccounts() {
   const validation = useFormValidation()
   const queryClient = useQueryClient()
   const admins = useListAdmins()
+  const organizers = useListOrganizers()
   const createAccount = useMutation({
     meta: { silent: true },
     gcTime: 0,
@@ -38,6 +41,7 @@ export function AdminAccounts() {
     },
     onSuccess: (_, { role }) => {
       if (role === UserRole.admin) void queryClient.invalidateQueries({ queryKey: getListAdminsQueryKey() })
+      if (role === UserRole.organizer) void queryClient.invalidateQueries({ queryKey: getListOrganizersQueryKey() })
       setConfirmation(accountRoleLabels[role] + ' account created.')
       setAdding(false)
     },
@@ -116,25 +120,8 @@ export function AdminAccounts() {
       )}
 
       {confirmation && <p className="admin-confirmation" role="status">{confirmation}</p>}
-      <section className="admin-section" aria-labelledby="administrator-list">
-        <h2 id="administrator-list">Administrators</h2>
-        {admins.isPending && <PageMessage>Loading administrators…</PageMessage>}
-        {admins.isError && <PageMessage onRetry={() => void admins.refetch()}>We couldn’t load the administrators.</PageMessage>}
-        {admins.data?.length === 0 && <PageMessage>No administrators to display.</PageMessage>}
-        {admins.data && admins.data.length > 0 && (
-          <ul className="admin-records">
-            {admins.data.map((admin) => (
-              <li key={admin.id} className="admin-record">
-                <span className="admin-record-copy">
-                  <strong>{admin.username}</strong>
-                  <span>{admin.email}</span>
-                </span>
-                <time className="admin-meta" dateTime={admin.created_at}>{new Date(admin.created_at).toLocaleDateString()}</time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <AccountList title="Administrators" query={admins} />
+      <AccountList title="Organizers" query={organizers} divider={false} />
     </>
   )
 }

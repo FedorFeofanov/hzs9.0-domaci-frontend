@@ -1590,6 +1590,99 @@ export const useCreateAdmin = <TError = ErrorType<HTTPValidationError>,
     }
 
 /**
+ * @summary List Organizers
+ */
+export const listOrganizers = (
+
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+
+
+      return customInstance<AdminResponse[]>(
+      {url: `/api/v1/admin/organizers`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getListOrganizersQueryKey = () => {
+    return [
+    `/api/v1/admin/organizers`
+    ] as const;
+    }
+
+
+export const getListOrganizersQueryOptions = <TData = Awaited<ReturnType<typeof listOrganizers>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOrganizersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOrganizers>>> = ({ signal }) => listOrganizers(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListOrganizersQueryResult = NonNullable<Awaited<ReturnType<typeof listOrganizers>>>
+export type ListOrganizersQueryError = ErrorType<unknown>
+
+
+/** @summary List Organizers */
+export function useListOrganizers<TData = Awaited<ReturnType<typeof listOrganizers>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOrganizers>>,
+          TError,
+          Awaited<ReturnType<typeof listOrganizers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Organizers */
+export function useListOrganizers<TData = Awaited<ReturnType<typeof listOrganizers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOrganizers>>,
+          TError,
+          Awaited<ReturnType<typeof listOrganizers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Organizers */
+export function useListOrganizers<TData = Awaited<ReturnType<typeof listOrganizers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List Organizers */
+export function useListOrganizers<TData = Awaited<ReturnType<typeof listOrganizers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOrganizers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListOrganizersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Create Organizer
  */
 export const createOrganizer = (
@@ -1746,7 +1839,7 @@ export const getGetCardQueryKey = (cardId: string,) => {
     }
 
 
-export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetCardQueryOptions = <TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1765,11 +1858,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCardQueryResult = NonNullable<Awaited<ReturnType<typeof getCard>>>
-export type GetCardQueryError = ErrorType<void | HTTPValidationError>
+export type GetCardQueryError = ErrorType<HTTPValidationError>
 
 
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
  cardId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCard>>,
@@ -1780,7 +1873,7 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getCard>>,
@@ -1791,12 +1884,12 @@ export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError =
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Get Card */
-export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<void | HTTPValidationError>>(
+export function useGetCard<TData = Awaited<ReturnType<typeof getCard>>, TError = ErrorType<HTTPValidationError>>(
  cardId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCard>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
