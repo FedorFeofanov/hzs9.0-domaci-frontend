@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, matchPath, useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import {
   getGetCurrentAccountQueryKey,
   useGetCurrentAccount,
@@ -8,12 +9,13 @@ import {
   UserRole,
   type AuthResponse,
 } from '../api/generated'
+import { getErrorMessage, isQuestionTooFar } from '../api/errors'
 import { AuthForm } from '../components/AuthForm'
 import { EventBadge } from '../components/EventBadge'
-import { GuestSync } from '../components/GuestSync'
 import { Icon } from '../components/Icon'
 import { PageMessage } from '../components/PageMessage'
 import { ROUTES, eventPath } from '../constants/routes'
+import { syncGuestEventAnswers } from '../utils/syncGuestAnswers'
 import { tokenStorage } from '../utils/token'
 
 function ProfileIdentity({ username, email }: { username: string; email?: string }) {
@@ -34,7 +36,6 @@ function ProfileIdentity({ username, email }: { username: string; email?: string
 }
 
 function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
-  const [syncing, setSyncing] = useState(false)
   const account = useGetCurrentAccount()
   const rewards = useListMyRewards()
   const role = account.data?.role
@@ -52,11 +53,10 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
           {role === UserRole.organizer && (
             <Link className="action action-outline" to={ROUTES.ADMIN_EVENTS}>Manage events</Link>
           )}
-          <button className="text-button sign-out-button" type="button" disabled={syncing} onClick={onSignOut}>Sign out</button>
+          <button className="text-button sign-out-button" type="button" onClick={onSignOut}>Sign out</button>
         </div>
       </div>
 
-      {account.data && <GuestSync busy={syncing} setBusy={setSyncing} />}
       <section className="profile-achievements" aria-labelledby="completed-events">
         <h2 id="completed-events">Completed events</h2>
         {rewards.isPending && <PageMessage>Loading badges…</PageMessage>}
@@ -83,12 +83,31 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
 export function Profile() {
   const [signedIn, setSignedIn] = useState(() => Boolean(tokenStorage.get()))
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const returnEventId = matchPath(ROUTES.EVENT, searchParams.get('next') ?? '')?.params.eventId
 
-  function signIn({ token, user }: AuthResponse) {
+  async function signIn({ token, user }: AuthResponse) {
     queryClient.removeQueries()
     tokenStorage.set(token)
     queryClient.setQueryData(getGetCurrentAccountQueryKey(), user)
-    setSignedIn(true)
+
+    if (!returnEventId || !/^[\w-]+$/.test(returnEventId)) {
+      setSignedIn(true)
+      return
+    }
+
+    const result = await syncGuestEventAnswers(queryClient, returnEventId)
+    await navigate(eventPath(returnEventId), { replace: true })
+
+    if (!result.ok) {
+      const message = getErrorMessage(result.error) === 'Event is finished'
+        ? 'This event finished before your answers could sync.'
+        : isQuestionTooFar(result.error)
+          ? 'Some saved locations were too far from their stops to sync.'
+          : 'Some guest answers couldn’t sync and are still saved on this device.'
+      toast.error(message)
+    }
   }
 
   function signOut() {

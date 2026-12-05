@@ -11,7 +11,7 @@ import {
 import { EventBadge } from '../components/EventBadge'
 import { EventMap } from '../components/EventMap'
 import { PageMessage } from '../components/PageMessage'
-import { ROUTES } from '../constants/routes'
+import { ROUTES, eventPath } from '../constants/routes'
 import { hasGuestAnswerLocation, readGuestAnswers } from '../utils/guestAnswers'
 import { tokenStorage } from '../utils/token'
 
@@ -80,7 +80,12 @@ function EventDetail({ eventId }: { eventId: string }) {
             {claimLabel}
           </button>
         ) : canClaim ? (
-          <Link className="action action-green claim-progress" to={ROUTES.PROFILE}>Sign in to claim your reward</Link>
+          <Link
+            className="action action-green claim-progress"
+            to={{ pathname: ROUTES.PROFILE, search: new URLSearchParams({ next: eventPath(eventId) }).toString() }}
+          >
+            Sign in to claim your reward
+          </Link>
         ) : total > 0 ? (
           <div
             className="progress-track"
