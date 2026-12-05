@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import type { EventCreate, EventResponse } from '../../api/generated'
-import { FormError } from './FormError'
+import { eventSchema, newEventSchema } from '../../utils/formSchemas'
+import { useFormValidation } from '../../utils/useFormValidation'
+import { FormError } from '../FormError'
 import { ImageField } from './ImageField'
 
 interface EventEditorProps {
@@ -14,40 +16,52 @@ interface EventEditorProps {
 export function EventEditor({ initial, busy, error, onSave, onCancel }: EventEditorProps) {
   const [image, setImage] = useState<string | null>(initial?.badge_image_base64 ?? null)
   const [reading, setReading] = useState(false)
-  const [validation, setValidation] = useState('')
+  const validation = useFormValidation()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
-    const name = String(fields.get('name')).trim()
-    const prize = String(fields.get('prize')).trim()
+    const result = validation.validate(initial ? eventSchema : newEventSchema, {
+      name: fields.get('name'),
+      prize_name: fields.get('prize'),
+      badge_image_base64: image ?? '',
+      is_finished: fields.has('finished'),
+    })
+    if (!result.success) return
 
-    if (!name || !prize || (!initial && !image)) {
-      setValidation('Enter an event name and a reward, and choose a badge image.')
-      return
-    }
-
-    setValidation('')
-    onSave({ name, prize_name: prize, badge_image_base64: image ?? '' }, fields.has('finished'))
+    const { is_finished, ...data } = result.data
+    onSave(data, is_finished)
   }
 
+  const name = validation.field('name')
+  const reward = validation.field('prize_name')
+
   return (
-    <form className="admin-form" onSubmit={submit}>
+    <form className="admin-form" noValidate onSubmit={submit}>
       <fieldset disabled={busy || reading}>
-        <label>Event name
-          <input name="name" defaultValue={initial?.name} required maxLength={255} />
-        </label>
-        <label>Reward name
-          <input name="prize" defaultValue={initial?.prize_name} required maxLength={255} />
-        </label>
-        <ImageField label="Badge image" image={image} onChange={setImage} onReading={setReading} />
+        <div className="form-field">
+          <label>Event name
+            <input name="name" defaultValue={initial?.name} required {...name.input} />
+          </label>
+          <FormError {...name.error} />
+        </div>
+        <div className="form-field">
+          <label>Reward name
+            <input name="prize" defaultValue={initial?.prize_name} required {...reward.input} />
+          </label>
+          <FormError {...reward.error} />
+        </div>
+        <ImageField label="Badge image" image={image}
+          validationError={validation.field('badge_image_base64').error.message}
+          onChange={(value) => { setImage(value); validation.clear('badge_image_base64') }}
+          onReading={setReading} />
         {initial && (
           <label className="admin-checkbox">
             <input type="checkbox" name="finished" defaultChecked={initial.is_finished} />
             Event finished
           </label>
         )}
-        <FormError message={validation || error} />
+        <FormError message={error} />
         <div className="admin-actions">
           <button className="action action-primary" type="submit">
             {busy ? 'Saving…' : initial ? 'Save changes' : 'Create event'}

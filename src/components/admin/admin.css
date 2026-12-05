@@ -154,7 +154,7 @@
   padding-bottom: .5rem;
   border-bottom: 1px solid var(--rule);
 }
-.admin-form-error { color: var(--wrong); line-height: 1.4; }
+.admin-option > .form-error { grid-column: 1 / -1; }
 .admin-confirmation { color: var(--green); margin-top: .7rem; font-weight: 600; }
 
 .admin-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }

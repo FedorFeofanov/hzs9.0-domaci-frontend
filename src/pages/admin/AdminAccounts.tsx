@@ -12,7 +12,9 @@ import {
 import { getErrorMessage } from '../../api/errors'
 import { PageMessage } from '../../components/PageMessage'
 import { AdminPageHeading } from '../../components/admin/AdminPageHeading'
-import { FormError } from '../../components/admin/FormError'
+import { FormError } from '../../components/FormError'
+import { accountSchema } from '../../utils/formSchemas'
+import { useFormValidation } from '../../utils/useFormValidation'
 
 const accountRoleLabels = {
   [UserRole.user]: 'Participant',
@@ -23,7 +25,7 @@ const accountRoleLabels = {
 export function AdminAccounts() {
   const [adding, setAdding] = useState(false)
   const [confirmation, setConfirmation] = useState('')
-  const [validation, setValidation] = useState('')
+  const validation = useFormValidation()
   const queryClient = useQueryClient()
   const admins = useListAdmins()
   const createAccount = useMutation({
@@ -43,31 +45,24 @@ export function AdminAccounts() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const role = fields.get('role')
-    if (role !== UserRole.user && role !== UserRole.organizer && role !== UserRole.admin) {
-      setValidation('Choose an account role.')
-      return
-    }
-    const username = String(fields.get('username')).trim()
-    const password = String(fields.get('password'))
-    if (username.length < 3 || new TextEncoder().encode(password).length > 72) {
-      setValidation('Enter a username of at least 3 characters and a password of at most 72 bytes.')
-      return
-    }
-    setValidation('')
-    createAccount.mutate({
-      role,
-      data: { username, email: String(fields.get('email')).trim(), password },
-    })
+    const result = validation.validate(accountSchema, Object.fromEntries(new FormData(event.currentTarget)))
+    if (!result.success) return
+
+    const { role, ...data } = result.data
+    createAccount.mutate({ role, data })
   }
 
   function openForm() {
     createAccount.reset()
     setConfirmation('')
-    setValidation('')
+    validation.clear()
     setAdding(true)
   }
+
+  const roleField = validation.field('role')
+  const username = validation.field('username')
+  const email = validation.field('email')
+  const password = validation.field('password')
 
   return (
     <>
@@ -78,25 +73,37 @@ export function AdminAccounts() {
       {adding && (
         <section className="admin-section" aria-labelledby="add-account-heading">
           <h2 id="add-account-heading">Add account</h2>
-          <form className="admin-form" onSubmit={submit}>
+          <form className="admin-form" noValidate onSubmit={submit}>
             <fieldset disabled={createAccount.isPending}>
-              <label>Account role
-                <select name="role" defaultValue={UserRole.user}>
-                  {Object.entries(accountRoleLabels).map(([role, label]) => (
-                    <option key={role} value={role}>{label}</option>
-                  ))}
-                </select>
-              </label>
-              <label>Username
-                <input name="username" autoComplete="off" required minLength={3} maxLength={50} />
-              </label>
-              <label>Email
-                <input name="email" type="email" autoComplete="off" required maxLength={255} />
-              </label>
-              <label>Password
-                <input name="password" type="password" autoComplete="new-password" required minLength={6} maxLength={72} />
-              </label>
-              <FormError message={validation || (createAccount.isError ? getErrorMessage(createAccount.error) : undefined)} />
+              <div className="form-field">
+                <label>Account role
+                  <select name="role" defaultValue={UserRole.user} {...roleField.input}>
+                    {Object.entries(accountRoleLabels).map(([role, label]) => (
+                      <option key={role} value={role}>{label}</option>
+                    ))}
+                  </select>
+                </label>
+                <FormError {...roleField.error} />
+              </div>
+              <div className="form-field">
+                <label>Username
+                  <input name="username" autoComplete="off" required {...username.input} />
+                </label>
+                <FormError {...username.error} />
+              </div>
+              <div className="form-field">
+                <label>Email
+                  <input name="email" type="email" autoComplete="off" required {...email.input} />
+                </label>
+                <FormError {...email.error} />
+              </div>
+              <div className="form-field">
+                <label>Password
+                  <input name="password" type="password" autoComplete="new-password" required {...password.input} />
+                </label>
+                <FormError {...password.error} />
+              </div>
+              <FormError message={createAccount.isError ? getErrorMessage(createAccount.error) : undefined} />
               <div className="admin-actions">
                 <button className="action action-primary" type="submit">
                   {createAccount.isPending ? 'Creating…' : 'Create account'}
