@@ -393,8 +393,9 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 .profile-identity h1 { font-size: clamp(2.25rem, 6.5vw, 4.4rem); }
 .profile-identity p { color: var(--muted); margin-top: .3rem; overflow-wrap: anywhere; }
-.profile-achievements { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1.5rem; }
-.profile-achievements h2, .auth-panel h2 { font-size: clamp(1.6rem, 4.5vw, 2.25rem); font-weight: 400; letter-spacing: -.04em; }
+.profile-achievements, .profile-leaderboard { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1.2rem; }
+.profile-achievements h2, .profile-leaderboard h2, .auth-panel h2 { font-size: clamp(1.6rem, 4.5vw, 2.25rem); font-weight: 400; letter-spacing: -.04em; }
+.profile-achievements > .page-message { padding-block-start: .3rem; }
 .reward-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
@@ -414,6 +415,32 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .reward-tile .event-badge { --badge-size: 4.5rem; margin-bottom: .35rem; }
 .reward-tile > span:not(.event-badge) { font-weight: 600; }
 .reward-tile small { font-size: .875rem; color: var(--muted); }
+
+.profile-leaderboard-leader, .profile-leaderboard-list { list-style: none; margin: 0; padding: 0; }
+.profile-leaderboard-leader { margin-top: 1.1rem; border-left: 3px solid var(--violet); }
+.profile-leaderboard-row {
+  display: grid;
+  grid-template-columns: minmax(2.3rem, max-content) minmax(0, 1fr) clamp(5rem, 24vw, 8rem);
+  align-items: center;
+  gap: clamp(.45rem, 2vw, 1rem);
+  min-height: 3rem;
+  padding: .55rem clamp(.55rem, 2vw, 1rem);
+}
+.profile-leaderboard-row[aria-current='true'] { background: var(--violet-tint); }
+.profile-leaderboard-row > span {
+  text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .profile-leaderboard-row > span {
+    transform: translateY(-.1em);
+  }
+}
+.profile-leaderboard-rank { color: var(--violet); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.profile-leaderboard-leader .profile-leaderboard-rank { font-size: 1.45rem; }
+.profile-leaderboard-name { font-weight: 600; overflow-wrap: anywhere; }
+.profile-leaderboard-you { margin-inline-start: .5em; color: var(--violet-deep); font-size: .8em; }
+.profile-leaderboard-score { color: var(--muted); font-size: .875rem; text-align: end; font-variant-numeric: tabular-nums; }
+.profile-leaderboard-divider { border: 0; border-top: 1px dashed var(--muted); margin: .8rem 0; }
 
 .form-field { display: grid; gap: .3rem; min-width: 0; }
 .form-error { display: block; color: var(--wrong); line-height: 1.4; }

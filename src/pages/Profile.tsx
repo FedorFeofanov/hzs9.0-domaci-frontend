@@ -14,6 +14,7 @@ import { AuthForm } from '../components/AuthForm'
 import { EventBadge } from '../components/EventBadge'
 import { Icon } from '../components/Icon'
 import { PageMessage } from '../components/PageMessage'
+import { ProfileLeaderboard } from '../components/ProfileLeaderboard'
 import { ROUTES, eventPath } from '../constants/routes'
 import { syncGuestEventAnswers } from '../utils/syncGuestAnswers'
 import { tokenStorage } from '../utils/token'
@@ -76,6 +77,7 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
           </ul>
         )}
       </section>
+      {account.data?.role === UserRole.user && <ProfileLeaderboard userId={account.data.id} />}
     </>
   )
 }
