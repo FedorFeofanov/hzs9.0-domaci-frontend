@@ -71,7 +71,7 @@ export function AdminAccounts() {
   return (
     <>
       <AdminPageHeading title="Accounts">
-        {!adding && <button className="action action-primary" type="button" onClick={openForm}>Add account</button>}
+        {!adding && <button className="action action-admin-create" type="button" onClick={openForm}>Add account</button>}
       </AdminPageHeading>
 
       {adding && (
@@ -109,7 +109,7 @@ export function AdminAccounts() {
               </div>
               <FormError message={createAccount.isError ? getErrorMessage(createAccount.error) : undefined} />
               <div className="admin-actions">
-                <button className="action action-primary" type="submit">
+                <button className="action action-admin-create" type="submit">
                   {createAccount.isPending ? 'Creating…' : 'Create account'}
                 </button>
                 <button className="action action-outline" type="button" onClick={() => setAdding(false)}>Cancel</button>

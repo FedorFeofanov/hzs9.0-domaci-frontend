@@ -10,7 +10,7 @@ export function AdminEvents() {
   return (
     <>
       <AdminPageHeading title="Events">
-        <Link className="action action-primary" to={ROUTES.ADMIN_NEW_EVENT}>Create event</Link>
+        <Link className="action action-admin-create" to={ROUTES.ADMIN_NEW_EVENT}>Create event</Link>
       </AdminPageHeading>
       {events.isPending && <PageMessage>Loading events…</PageMessage>}
       {events.isError && <PageMessage onRetry={() => void events.refetch()}>We couldn’t load the events.</PageMessage>}

@@ -51,7 +51,7 @@ function LeaderboardRow({ entry, current }: { entry: LeaderboardEntry; current?:
     <li className="profile-leaderboard-row" aria-current={current || undefined}>
       <span className="profile-leaderboard-rank">#{entry.place}</span>
       <span className="profile-leaderboard-name">
-        {entry.username}
+        <span>{entry.username}</span>
         {current && <small className="profile-leaderboard-you"> You</small>}
       </span>
       <span className="profile-leaderboard-score">{count} {count === 1 ? 'correct answer' : 'correct answers'}</span>

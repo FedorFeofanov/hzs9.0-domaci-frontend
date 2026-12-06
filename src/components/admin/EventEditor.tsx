@@ -63,7 +63,7 @@ export function EventEditor({ initial, busy, error, onSave, onCancel }: EventEdi
         )}
         <FormError message={error} />
         <div className="admin-actions">
-          <button className="action action-primary" type="submit">
+          <button className={initial ? 'action action-primary' : 'action action-admin-create'} type="submit">
             {busy ? 'Saving…' : initial ? 'Save changes' : 'Create event'}
           </button>
           <button className="action action-outline" type="button" onClick={onCancel}>Cancel</button>

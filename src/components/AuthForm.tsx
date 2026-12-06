@@ -36,7 +36,7 @@ export function AuthForm({ onAuthenticated }: { onAuthenticated: (response: Auth
   const password = validation.field('password')
 
   return (
-    <section className="auth-panel" aria-labelledby="auth-title">
+    <section className={creating ? 'auth-panel' : 'auth-panel auth-panel-sign-in'} aria-labelledby="auth-title">
       <h2 id="auth-title">{creating ? 'Create an account' : 'Sign in'}</h2>
       <p>Save your answers and collect your event badges.</p>
       <form noValidate onSubmit={submit}>

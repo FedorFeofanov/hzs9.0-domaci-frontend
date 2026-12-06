@@ -1,4 +1,6 @@
-.admin-area { padding-top: clamp(1rem, 3vw, 2rem); }
+.admin-area {
+  padding-top: clamp(1rem, 3vw, 2rem);
+}
 .admin-nav {
   display: flex;
   flex-wrap: wrap;
@@ -11,11 +13,11 @@
   align-items: center;
   min-height: 2.75rem;
   padding: .55rem 1.05rem;
-  color: var(--violet);
+  color: var(--featured-blue);
   font-weight: 600;
 }
-.admin-nav a:hover { background: var(--violet-tint); }
-.admin-nav a[aria-current="page"] { color: #fff; background: var(--violet); }
+.admin-nav a:hover, .admin-nav a:focus-visible { background: var(--featured-blue-tint); }
+.admin-nav a[aria-current="page"] { color: #fff; background: var(--featured-blue); }
 .admin-heading, .admin-section-heading {
   display: flex;
   flex-wrap: wrap;
@@ -37,12 +39,17 @@
   min-height: 2.75rem;
   margin-top: -.45rem;
   margin-bottom: .15rem;
-  color: var(--violet);
+  color: var(--featured-blue);
   text-decoration: underline;
   text-underline-offset: .2em;
   overflow-wrap: anywhere;
 }
 .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.action-admin-create {
+  background: linear-gradient(105deg, var(--featured-blue), var(--sky-blue)) border-box #fff;
+  background-blend-mode: multiply;
+}
+.action-admin-create:hover:not(:disabled) { background-color: #e3e8f2; }
 .admin-access-message { color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
 .admin-section { border-top: 1px solid var(--rule); margin-top: 1.6rem; padding-top: 1.05rem; }
 .admin-section-no-divider { border-top: 0; margin-top: 1.1rem; padding-top: 0; }
@@ -69,7 +76,7 @@
   line-height: 1.4;
 }
 .admin-record-link { transition: background-color 140ms ease; }
-.admin-record-link:hover { background: var(--violet-tint); }
+.admin-record-link:hover { background: var(--featured-blue-tint); }
 .admin-record-copy { display: grid; flex: 1 1 13rem; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
 .admin-record-copy strong { font-size: 1.1rem; font-weight: 600; }
 .admin-record-meta { display: flex; flex-wrap: wrap; gap: .15rem .85rem; }
@@ -113,15 +120,15 @@
   padding: .35rem .55rem;
   border: none;
   margin-inline-end: .55rem;
-  color: var(--violet);
-  background: var(--violet-tint);
+  color: var(--featured-blue);
+  background: var(--featured-blue-tint);
   font: inherit;
 }
 .admin-form :is(input[type='checkbox'], input[type='radio']) {
   width: 1.1rem;
   height: 1.1rem;
   margin: 0;
-  accent-color: var(--violet);
+  accent-color: var(--featured-blue);
 }
 .admin-form .admin-checkbox {
   display: inline-flex;
