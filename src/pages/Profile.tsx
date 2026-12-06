@@ -77,7 +77,12 @@ function AccountProfile({ onSignOut }: { onSignOut: () => void }) {
           </ul>
         )}
       </section>
-      {account.data?.role === UserRole.user && <ProfileLeaderboard userId={account.data.id} />}
+      {account.data?.role === UserRole.user && (
+        <ProfileLeaderboard
+          userId={account.data.id}
+          hasCompletedEvent={rewards.isPending ? undefined : Boolean(rewards.data?.length)}
+        />
+      )}
     </>
   )
 }

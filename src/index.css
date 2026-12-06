@@ -434,8 +434,9 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .reward-tile > span:not(.event-badge) { font-weight: 600; }
 .reward-tile small { font-size: .875rem; color: var(--muted); }
 
-.profile-leaderboard-leader, .profile-leaderboard-list { list-style: none; margin: 0; padding: 0; }
-.profile-leaderboard-leader { margin-top: 1.1rem; border-left: 3px solid var(--featured-blue); }
+.profile-leaderboard-list { list-style: none; margin: 0; padding: 0; }
+.profile-leaderboard-list:first-of-type { margin-top: 1.1rem; }
+.profile-leaderboard-leader { box-shadow: inset 3px 0 var(--featured-blue); }
 .profile-leaderboard-row {
   display: grid;
   grid-template-columns: minmax(2.3rem, max-content) minmax(0, 1fr) clamp(5rem, 24vw, 8rem);
@@ -469,18 +470,17 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .form-error { display: block; color: var(--wrong); line-height: 1.4; }
 
 .auth-panel { max-width: 26rem; display: grid; gap: .75rem; margin-top: 1.75rem; }
-.auth-panel-sign-in .action-primary {
-  --sign-in-edge-green: color-mix(in srgb, var(--open-event-green) 85%, var(--green));
+.auth-panel .action-primary {
   background: radial-gradient(
-    ellipse 50% 220% at center,
-    var(--green) 16%,
-    color-mix(in srgb, var(--green) 82%, var(--sign-in-edge-green)) 41%,
-    color-mix(in srgb, var(--sign-in-edge-green) 82%, var(--green)) 78%,
-    var(--sign-in-edge-green)
+    ellipse 45% 198% at center,
+    var(--featured-blue) 16%,
+    color-mix(in srgb, var(--featured-blue) 82%, var(--sky-blue)) 41%,
+    color-mix(in srgb, var(--sky-blue) 82%, var(--featured-blue)) 78%,
+    var(--sky-blue)
   ) border-box #fff;
   background-blend-mode: multiply;
 }
-.auth-panel-sign-in .action-primary:hover:not(:disabled) { background-color: #e3e8f2; }
+.auth-panel .action-primary:hover:not(:disabled) { background-color: #e3e8f2; }
 .auth-panel p { color: var(--muted); line-height: 1.5; }
 .auth-panel fieldset { display: grid; gap: .8rem; border: 0; padding: 0; margin: 0; min-width: 0; }
 .auth-panel label { display: grid; gap: .3rem; font-weight: 600; }
