@@ -1,167 +1,178 @@
 # Zevaki — Frontend
 
-Client-side web application (SPA) for running urban geo-quizzes and interactive routes for Zevaki. Participants explore events on an interactive map, visit route locations, open question cards (via the map or QR codes), answer tasks with geolocation verification, receive rewards, and compete on the leaderboard. An admin panel is provided for organizers and administrators to manage events, cards, QR codes, and accounts.
+Client-side web application (SPA) for **Zevaki**, a city geo-quiz and interactive route platform. Players explore events on an interactive map, visit route stops, open question cards (from the map or QR codes), answer questions with geolocation verification, claim rewards, and compete on the leaderboard. Organizers and admins get a dedicated dashboard to manage events, question cards, QR codes, and accounts.
 
-## Main Features
+---
 
-* **Event and route browsing:** list of active and completed events, completion progress, and an interactive map of locations based on Leaflet + OpenStreetMap.
-* **Geolocation-based quiz gameplay:** opening question cards (`/quiz/:cardId`), checking the player's current position through the browser Geolocation API before submitting an answer.
-* **Guest mode and synchronization:** completing cards without registration, with answers and coordinates saved in `localStorage` (`zevaki_guest_answers`) and subsequently synchronized in a batch (`submitCardBatch`) after authentication.
-* **Authentication and profile:** registration and login using email/password, sign-in through Google Identity Services, viewing received rewards (badges) and the user's position on the leaderboard.
-* **Admin panel (`/admin`):** creating and editing events, placing question cards on the map, configuring answer options, generating and downloading QR codes, and managing organizer and administrator accounts (depending on the role).
+## Features
 
-## Technology Stack
+- **Events & Interactive Routes**: browse active and finished events, track completion progress, and view stops on an interactive Leaflet + OpenStreetMap map.
+- **Geolocation-Verified Quizzes**: open question cards (`/quiz/:cardId`) and verify player proximity via the browser Geolocation API before submitting an answer.
+- **Guest Mode & Sync**: answer cards without signing in (answers and coordinates are stored in `localStorage` under `zevaki_guest_answers`) and batch-sync them (`submitCardBatch`) once authenticated.
+- **Authentication & Profile**: email/password registration and sign-in, Google Identity Services sign-in, earned reward badges, and leaderboard ranking.
+- **Admin & Organizer Dashboard (`/admin`)**: create/edit events, place question card pins on the map, configure answer options, generate/download card QR codes, and manage organizer/admin accounts.
 
-* **Core:** React 19 (`^19.3.1`), TypeScript (`~6.0.3`), Vite (`^8.4.0`)
-* **Routing:** React Router (`react-router-dom` `^7.18.7`) with lazy page loading
-* **API integration and caching:** TanStack React Query (`@tanstack/react-query` `^5.108.4`), Axios (`^1.21.1`)
-* **API code generation:** Orval (`^8.51.0`) — generation of TypeScript types and React Query hooks from the backend's OpenAPI specification
-* **Maps:** Leaflet (`^1.9.4`) + OpenStreetMap tiles (with support for a custom tile server)
-* **Form validation:** Zod (`^4.6.7`)
-* **Notifications:** Sonner (`^2.0.8`) — global display of API errors from `QueryCache` and `MutationCache`
-* **Linting:** ESLint (`^10.15.0`), `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`
-* **Production serving:** Docker (`node:22-alpine` → `nginx:alpine`) + Nginx (`nginx.conf`)
+---
+
+## Tech Stack
+
+- **Core**: React 19 (`^19.3.1`), TypeScript (`~6.0.3`), Vite (`^8.4.0`)
+- **Routing**: React Router (`react-router-dom ^7.18.7`) with lazy-loaded route modules
+- **Server State & HTTP**: TanStack React Query (`@tanstack/react-query ^5.108.4`), Axios (`^1.21.1`)
+- **API Codegen**: Orval (`^8.51.0`) — generates TypeScript types and React Query hooks from the backend OpenAPI schema
+- **Maps**: Leaflet (`^1.9.4`) + OpenStreetMap tiles (configurable custom tile server)
+- **Form Validation**: Zod (`^4.6.7`)
+- **Notifications**: Sonner (`^2.0.8`) — global API error toasts via `QueryCache` and `MutationCache`
+- **Linting**: ESLint (`^10.15.0`), `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`
+- **Production Serving**: Docker (`node:22-alpine` → `nginx:alpine`) + Nginx (`nginx.conf`)
+
+---
 
 ## Directory Structure
 
 ```text
 hzs9.0-domaci-frontend/
-├── public/                     # Static files (favicon.svg, icons.svg)
+├── public/                     # Static assets (favicon.svg, icons.svg)
 ├── src/
 │   ├── api/
-│   │   ├── client.ts           # Axios instance (baseURL from VITE_API_URL, Bearer token in the header)
-│   │   ├── errors.ts           # Extracting error messages and checking for geolocation errors (403)
-│   │   └── generated.ts        # Auto-generated types and React Query hooks (Orval; do not edit manually)
-│   ├── assets/                 # Graphic assets (hero.png, svg)
+│   │   ├── client.ts           # Axios instance (baseURL from VITE_API_URL, Bearer token interceptor)
+│   │   ├── errors.ts           # API error detail extraction & proximity error helper (403)
+│   │   └── generated.ts        # Auto-generated types & React Query hooks (Orval; do not edit manually)
+│   ├── assets/                 # Image and SVG assets (hero.png, react.svg, vite.svg)
 │   ├── components/
-│   │   ├── admin/              # Admin panel components:
-│   │   │   ├── AccountList.tsx        # List of admin/organizer accounts
-│   │   │   ├── AdminLayout.tsx        # Admin panel layout and navigation
-│   │   │   ├── AdminPageHeading.tsx   # Admin page heading
-│   │   │   ├── CardEditor.tsx         # Question card creation/editing form
-│   │   │   ├── CardLocationPicker.tsx # Selecting card coordinates on the map
-│   │   │   ├── CardQr.tsx             # Displaying/downloading a card's QR code
-│   │   │   ├── ConfirmDelete.tsx      # Deletion confirmation
-│   │   │   ├── EventEditor.tsx        # Event creation/editing form
-│   │   │   ├── ImageField.tsx         # Uploading and encoding images in base64
-│   │   │   └── admin.css              # Admin panel styles
-│   │   ├── AuthForm.tsx        # Login and registration form
-│   │   ├── EventBadge.tsx      # Reward/badge card
-│   │   ├── EventList.tsx       # Event list with progress
-│   │   ├── EventMap.tsx        # Interactive event map with question pins
-│   │   ├── FormError.tsx       # Displaying field validation errors
-│   │   ├── GoogleButton.tsx    # Sign-in button using Google Identity Services
+│   │   ├── admin/              # Admin dashboard components:
+│   │   │   ├── AccountList.tsx        # Admin/organizer accounts list
+│   │   │   ├── AdminLayout.tsx        # Admin shell and navigation
+│   │   │   ├── AdminPageHeading.tsx   # Admin section header
+│   │   │   ├── CardEditor.tsx         # Question card create/edit form
+│   │   │   ├── CardLocationPicker.tsx # Map pin picker for card coordinates
+│   │   │   ├── CardQr.tsx             # Card QR code preview & download
+│   │   │   ├── ConfirmDelete.tsx      # Delete confirmation control
+│   │   │   ├── EventEditor.tsx        # Event create/edit form
+│   │   │   ├── ImageField.tsx         # Image upload & base64 encoding field
+│   │   │   └── admin.css              # Admin dashboard styles
+│   │   ├── AuthForm.tsx        # Login & registration form
+│   │   ├── EventBadge.tsx      # Earned event reward badge display
+│   │   ├── EventList.tsx       # Events list with progress indicators
+│   │   ├── EventMap.tsx        # Interactive Leaflet map with question pins
+│   │   ├── FormError.tsx       # Field-level validation error message
+│   │   ├── GoogleButton.tsx    # Google Identity Services sign-in button
 │   │   ├── Icon.tsx            # SVG icon wrapper
-│   │   ├── Layout.tsx          # General application layout and navigation
-│   │   ├── PageMessage.tsx     # Page loading states and placeholders
-│   │   └── ProfileLeaderboard.tsx # Leaderboard on the profile page
+│   │   ├── Layout.tsx          # Shared app layout and navigation
+│   │   ├── PageMessage.tsx     # Loading / fallback page states
+│   │   └── ProfileLeaderboard.tsx # Leaderboard widget in the profile page
 │   ├── constants/
-│   │   └── routes.ts           # Declaration of all React Router routes and path helper functions
+│   │   └── routes.ts           # Route definitions and path builders
 │   ├── pages/
 │   │   ├── admin/
-│   │   │   ├── AdminAccounts.tsx  # Account management (for admin)
-│   │   │   ├── AdminCard.tsx      # Creating/editing a question card
-│   │   │   ├── AdminEvent.tsx     # Managing an event and its list of cards
-│   │   │   ├── AdminEvents.tsx    # List of all events in the admin panel
-│   │   │   └── NewEvent.tsx       # Creating a new event
-│   │   ├── Event.tsx           # Event page: map, progress, claiming the prize
-│   │   ├── Home.tsx            # Home page with the list of events
-│   │   ├── Profile.tsx         # Profile, authentication, guest answer synchronization, rewards, leaderboard
-│   │   └── Question.tsx        # Question page (/quiz/:cardId) with geolocation verification
+│   │   │   ├── AdminAccounts.tsx  # Manage admin & organizer accounts (admin only)
+│   │   │   ├── AdminCard.tsx      # Create/edit question card page
+│   │   │   ├── AdminEvent.tsx     # Manage event details and cards
+│   │   │   ├── AdminEvents.tsx    # List all events in admin panel
+│   │   │   └── NewEvent.tsx       # Create new event page
+│   │   ├── Event.tsx           # Event detail page: map, progress, prize claim
+│   │   ├── Home.tsx            # Landing/events list page
+│   │   ├── Profile.tsx         # Profile, auth, guest answer sync, rewards, leaderboard
+│   │   └── Question.tsx        # Question card page (/quiz/:cardId) with location check
 │   ├── utils/
-│   │   ├── eventQueries.ts     # Invalidating and working with the event query cache
-│   │   ├── formSchemas.ts      # Zod form validation schemas (login, registration, events, cards, files)
-│   │   ├── guestAnswers.ts     # Storing guest answers in localStorage
-│   │   ├── image.ts            # Image-related utility functions
-│   │   ├── openStreetMap.ts    # Initializing the Leaflet map and tile layer
-│   │   ├── playerLocation.ts   # Getting the player's coordinates through the Geolocation API
-│   │   ├── syncGuestAnswers.ts # Batch submission of saved guest answers to the backend
-│   │   ├── token.ts            # Working with access_token in localStorage
-│   │   └── useFormValidation.ts # Zod-based form validation hook
-│   ├── App.tsx                 # Connecting RouterProvider
+│   │   ├── eventQueries.ts     # React Query cache invalidation helpers for events
+│   │   ├── formSchemas.ts      # Zod schemas (auth, events, cards, image files)
+│   │   ├── guestAnswers.ts     # localStorage persistence for guest answers
+│   │   ├── image.ts            # Image processing utilities
+│   │   ├── openStreetMap.ts    # Leaflet map & tile layer initialization
+│   │   ├── playerLocation.ts   # Browser Geolocation API wrapper
+│   │   ├── syncGuestAnswers.ts # Batch sync of stored guest answers to backend
+│   │   ├── token.ts            # Single source of truth for access_token in localStorage
+│   │   └── useFormValidation.ts # Zod form validation hook
+│   ├── App.tsx                 # RouterProvider setup
 │   ├── index.css               # Global styles
-│   └── main.tsx                # Entry point, QueryClientProvider, and Toaster
-├── .env.example                # Environment variables template
-├── Dockerfile                  # Multi-stage build of the frontend and Nginx image
+│   └── main.tsx                # App entry point, QueryClientProvider & Toaster
+├── .env.example                # Environment variable template
+├── Dockerfile                  # Multi-stage Node + Nginx production build
 ├── eslint.config.js            # ESLint configuration
-├── index.html                  # Application HTML template
-├── nginx.conf                  # Nginx configuration (proxying /api/ and SPA fallback)
-├── orval.config.ts             # API client generation configuration from OpenAPI
+├── index.html                  # HTML entry template
+├── nginx.conf                  # Nginx reverse proxy (/api/) & SPA fallback config
+├── orval.config.ts             # Orval OpenAPI codegen configuration
 ├── package.json                # Dependencies and npm scripts
-├── tsconfig.json               # Base TypeScript config
-├── tsconfig.app.json           # TypeScript config for application source files
-├── tsconfig.node.json          # TypeScript config for Node configs (vite.config.ts, etc.)
-└── vite.config.ts              # Vite configuration (proxy /api -> [http://127.0.0.1:8000](http://127.0.0.1:8000))
+├── tsconfig.json               # Root TypeScript configuration
+├── tsconfig.app.json           # App TypeScript configuration
+├── tsconfig.node.json          # Node/tooling TypeScript configuration
+└── vite.config.ts              # Vite config (/api proxy -> http://127.0.0.1:8000)
 ```
 
-## Installing Dependencies
+---
 
-Requirements: Node.js 20+ (the Dockerfile uses Node.js 22) and npm.
+## First Run & Dependency Installation
+
+Requirements: **Node.js 20+** (**Node.js 22** is used in `Dockerfile`) and **npm**.
+
+```bash
+npm i
+cp .env.example .env
+# start the backend on port 8000 or set VITE_API_URL in .env
+npm run gen:api
+npm run dev
+```
+
+For clean CI/reproducible installs from `package-lock.json`, you can also use:
 
 ```bash
 npm ci
 ```
 
-Or use a regular installation, updating the lock file if necessary:
+On Windows PowerShell, copy `.env.example` with:
 
-```bash
-npm install
+```powershell
+Copy-Item .env.example .env
 ```
+
+---
 
 ## Environment Variables (`.env`)
 
-Create a `.env` file based on `.env.example`:
+Create `.env` from `.env.example`. All frontend variables use the `VITE_` prefix and are embedded by Vite at build time:
 
-* **Linux / macOS / Git Bash:**
+| Variable | Required | Description | Default |
+|---|---|---|---|
+| `VITE_API_URL` | Optional | Backend base URL. Leave blank to use the same origin: Vite's dev server proxies `/api` to `http://127.0.0.1:8000`, and Nginx in Docker proxies `/api/` to `http://backend:8000`. If set to `/api`, `src/api/client.ts` strips it to `""` to avoid duplicate prefixes. | `""` (blank) |
+| `VITE_GOOGLE_CLIENT_ID` | Optional | Google OAuth 2.0 Web Client ID. Must match `GOOGLE_CLIENT_ID` on the backend. When unset, the Google Sign-In button is not rendered. | `""` (blank) |
+| `VITE_MAP_TILE_URL` | Optional | Custom OpenStreetMap-compatible tile template (`{z}/{x}/{y}`) for Leaflet. | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
 
-  ```bash
-  cp .env.example .env
-  ```
+---
 
-* **Windows PowerShell:**
+## Run, Codegen & Build Commands
 
-  ```powershell
-  Copy-Item .env.example .env
-  ```
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the Vite dev server (requests to `/api` are proxied to `http://127.0.0.1:8000`). |
+| `npm run gen:api` | Generates `src/api/generated.ts` from the OpenAPI URL configured in `orval.config.ts` (`http://localhost:8000/openapi.json`). |
+| `npm run build` | Runs TypeScript type-checking (`tsc -b`) and builds the production bundle into `dist/`. |
+| `npm run preview` | Serves the production `dist/` bundle locally for preview. |
+| `npm run lint` | Runs ESLint (`eslint .`) across the codebase. |
 
-Available variables (all are prefixed with `VITE_` and embedded by Vite during the build):
+### If the Backend API Changes
 
-| Variable | Required | Description | Default value |
-| :--- | :--- | :--- | :--- |
-| `VITE_API_URL` | Optional | Backend base URL. Leave empty to use the current origin: in development mode, Vite automatically proxies `/api` to `http://127.0.0.1:8000`, while in a Docker build, Nginx proxies `/api/` to `http://backend:8000`. When set to `/api`, `src/api/client.ts` uses a relative path without duplicating the prefix. | `""` (empty) |
-| `VITE_GOOGLE_CLIENT_ID` | Optional | Google OAuth 2.0 Web Client ID for signing in with Google. Must match `GOOGLE_CLIENT_ID` on the backend. If not specified, the Google Sign-In button is hidden. | `""` (empty) |
-| `VITE_MAP_TILE_URL` | Optional | Tile URL template for Leaflet (`{z}/{x}/{y}`). Allows connecting a custom tile server instead of public OpenStreetMap. | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
+Start the backend on port `8000` and run:
 
-## Commands for Running, Checking, and Building
+```bash
+npm run gen:api
+```
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm run dev` | Start the local Vite development server. Requests to `/api` are proxied to `http://127.0.0.1:8000` (see `vite.config.ts`). |
-| `npm run build` | Type checking (`tsc -b`) and production bundle build in the `dist/` directory. |
-| `npm run preview` | Local server for previewing the built bundle from `dist/`. |
-| `npm run lint` | Static analysis of TypeScript/React code using ESLint. |
-| `npm run gen:api` | Generate `src/api/generated.ts` using Orval from the OpenAPI schema of the running backend (`http://localhost:8000/openapi.json`). |
+`src/api/generated.ts` is tracked in git — do not edit it manually. If TypeScript reports errors afterwards, the API contract has changed.
 
-## Updating the API Client When the Backend Changes
+### Working with the API in Components
 
-1. Start the backend on port 8000 (it must respond at `http://localhost:8000/openapi.json`).
-2. Run:
+Avoid calling `fetch` or `axios` directly inside components. Use the generated React Query hooks from `src/api/generated.ts` (API `detail` errors are shown globally via `sonner` toasts in `src/main.tsx`):
 
-   ```bash
-   npm run gen:api
-   ```
+```tsx
+import { useListEvents } from '../api/generated'
 
-3. Check that the types are correct by running:
+const { data, isLoading } = useListEvents()
+```
 
-   ```bash
-   npm run build
-   ```
+### Docker Build & Run
 
-The `src/api/generated.ts` file is generated automatically — do not edit it manually.
-
-## Building and Running with Docker
-
-The `Dockerfile` uses a multi-stage build (`node:22-alpine` → `nginx:alpine`). The `VITE_*` variables are passed at the build stage through `--build-arg`:
+The `Dockerfile` performs a multi-stage build (`node:22-alpine` → `nginx:alpine`) and accepts `VITE_*` variables as build args:
 
 ```bash
 docker build \
@@ -172,4 +183,4 @@ docker build \
 docker run -p 80:80 zevaki-frontend
 ```
 
-> **Geolocation note:** the browser Geolocation API (`navigator.geolocation`) works only in a secure context (HTTPS or `localhost`/`127.0.0.1`). When the application is opened using an external IP without HTTPS, the browser will block location detection.
+> **Geolocation note:** Browser `navigator.geolocation` requires a secure context (HTTPS or `localhost`/`127.0.0.1`). Accessing the app over plain HTTP on a non-localhost IP will block location access in the browser.
