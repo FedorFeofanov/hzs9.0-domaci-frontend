@@ -8,7 +8,7 @@ Client-side web application (SPA) for **Trackside**, a city geo-quiz and interac
 
 - **Events & Interactive Routes**: browse active and finished events, track completion progress, and view stops on an interactive Leaflet + OpenStreetMap map.
 - **Geolocation-Verified Quizzes**: open question cards (`/quiz/:cardId`) and verify player proximity via the browser Geolocation API before submitting an answer.
-- **Guest Mode & Sync**: answer cards without signing in (answers and coordinates are stored in `localStorage` under `zevaki_guest_answers`) and batch-sync them (`submitCardBatch`) once authenticated.
+- **Guest Mode & Sync**: answer cards without signing in (answers and coordinates are stored in `localStorage` under `trackside_guest_answers`) and batch-sync them (`submitCardBatch`) once authenticated.
 - **Authentication & Profile**: email/password registration and sign-in, Google Identity Services sign-in, earned reward badges, and leaderboard ranking.
 - **Admin & Organizer Dashboard (`/admin`)**: create/edit events, place question card pins on the map, configure answer options, generate/download card QR codes, and manage organizer/admin accounts.
 
@@ -178,9 +178,9 @@ The `Dockerfile` performs a multi-stage build (`node:22-alpine` → `nginx:alpin
 docker build \
   --build-arg VITE_API_URL="" \
   --build-arg VITE_GOOGLE_CLIENT_ID="your-google-client-id" \
-  -t zevaki-frontend .
+  -t trackside-frontend .
 
-docker run -p 80:80 zevaki-frontend
+docker run -p 80:80 trackside-frontend
 ```
 
 > **Geolocation note:** Browser `navigator.geolocation` requires a secure context (HTTPS or `localhost`/`127.0.0.1`). Accessing the app over plain HTTP on a non-localhost IP will block location access in the browser.
