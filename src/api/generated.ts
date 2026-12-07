@@ -289,6 +289,8 @@ export interface PublicQuestionCard {
   options: PublicAnswerOption[];
   already_answered: boolean;
   is_correct: boolean | null;
+  selected_option_id?: string | null;
+  correct_option_id?: string | null;
 }
 
 export interface QuestionCardCreate {
@@ -340,6 +342,7 @@ export interface SubmitAnswerResponse {
   is_correct: boolean;
   correct_option_id: string;
   event_id: string;
+  selected_option_id?: string | null;
 }
 
 export type GetLeaderboardParams = {

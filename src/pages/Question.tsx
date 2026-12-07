@@ -47,11 +47,21 @@ function QuestionCard({ cardId }: { cardId: string }) {
       const result = await submitCard(cardId, data)
       if (!signedIn) rememberGuestAnswer({ card_id: cardId, ...data }, result)
       else removeGuestAnswers([cardId])
-      return result
+      return {
+        ...result,
+        selected_option_id: result.selected_option_id === undefined ? optionId : result.selected_option_id,
+      }
     },
     onSuccess: (result) => {
+      if (tokenStorage.get() !== sessionToken) return
       queryClient.setQueryData<PublicQuestionCard>(getGetCardQueryKey(cardId), (card) =>
-        card && { ...card, already_answered: true, is_correct: result.is_correct },
+        card && {
+          ...card,
+          already_answered: true,
+          is_correct: result.is_correct,
+          selected_option_id: result.selected_option_id,
+          correct_option_id: result.correct_option_id,
+        },
       )
       void queryClient.invalidateQueries({ queryKey: getGetEventQueryKey(result.event_id) })
       void queryClient.invalidateQueries({ queryKey: getListEventsQueryKey() })
@@ -78,7 +88,8 @@ function QuestionCard({ cardId }: { cardId: string }) {
 
   const card = query.data
   const result = submit.data ?? guestAnswer
-  const selectedId = submit.data ? submit.variables : guestAnswer?.option_id
+  const selectedId = submit.data ? submit.data.selected_option_id : guestAnswer?.option_id ?? card.selected_option_id
+  const correctId = result?.correct_option_id ?? card.correct_option_id
   const answered = card.already_answered || Boolean(result)
   const correct = result?.is_correct ?? card.is_correct
   const finished = card.is_finished || getErrorMessage(submit.error) === 'Event is finished'
@@ -96,8 +107,8 @@ function QuestionCard({ cardId }: { cardId: string }) {
         <h1 id="question-title">{card.question_text}</h1>
         <div className="answer-grid">
           {card.options.map((option) => {
-            const right = result?.correct_option_id === option.id
-            const wrong = !right && option.id === selectedId
+            const right = answered && option.id === correctId
+            const wrong = answered && correct === false && !right && option.id === selectedId
             return (
               <button
                 key={option.id}

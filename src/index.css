@@ -351,7 +351,7 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .question-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: center; display: block; background: var(--featured-blue-tint); }
 .quiz { border-top: 2px solid var(--featured-blue); margin-top: 1.55rem; padding-top: 1.15rem; }
 .quiz h1 {
-  font-size: calc(clamp(1.65rem, 4vw, 2.45rem) - 1pt);
+  font-size: calc(clamp(1.55rem, 4vw, 2.45rem) - 1pt);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -.035em;
