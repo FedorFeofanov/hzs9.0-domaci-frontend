@@ -1,6 +1,6 @@
-# Zevaki — Frontend
+# Trackside — Frontend
 
-Client-side web application (SPA) for **Zevaki**, a city geo-quiz and interactive route platform. Players explore events on an interactive map, visit route stops, open question cards (from the map or QR codes), answer questions with geolocation verification, claim rewards, and compete on the leaderboard. Organizers and admins get a dedicated dashboard to manage events, question cards, QR codes, and accounts.
+Client-side web application (SPA) for **Trackside**, a city geo-quiz and interactive route platform. Players explore events on an interactive map, visit route stops, open question cards (from the map or QR codes), answer questions with geolocation verification, claim rewards, and compete on the leaderboard. Organizers and admins get a dedicated dashboard to manage events, question cards, QR codes, and accounts.
 
 ---
 

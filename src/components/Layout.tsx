@@ -8,7 +8,7 @@ export function Layout() {
   return (
     <div className="shell">
       <header className="site-header">
-        <Link className="wordmark" to={ROUTES.HOME} aria-label="Zevaki home">zevaki</Link>
+        <Link className="wordmark" to={ROUTES.HOME} aria-label="Trackside home">Trackside</Link>
         <Link
           className="header-link"
           to={onProfile ? ROUTES.HOME : ROUTES.PROFILE}

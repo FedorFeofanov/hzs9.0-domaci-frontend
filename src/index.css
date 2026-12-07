@@ -1,6 +1,7 @@
 :root {
   font-family: 'Segoe UI', SegoeUI, system-ui, sans-serif;
   font-weight: 400;
+  font-kerning: normal;
   color: #191823;
   background: #fff;
   font-synthesis: none;
@@ -22,7 +23,7 @@
 body { margin: 0; min-width: 18rem; }
 html:has(.question-page) { scrollbar-width: none; }
 h1, h2, p, ul { margin: 0; }
-a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; font-kerning: none; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
@@ -40,7 +41,14 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   border-bottom: 2px solid var(--ink);
   gap: 1rem;
 }
-.wordmark { font-size: 2.9rem; font-weight: 300; letter-spacing: -.085em; line-height: 1; padding-right: .12em; }
+.wordmark {
+  font-size: 2.9rem;
+  font-weight: 300;
+  font-kerning: none;
+  letter-spacing: -.8px;
+  line-height: 1;
+  padding-right: .12em;
+}
 .header-link {
   display: inline-flex;
   align-items: center;
@@ -278,7 +286,8 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .event-map .leaflet-tile-pane { filter: saturate(.63); }
 .event-map .leaflet-control-zoom, .event-map .leaflet-control-zoom a,
 .event-map .leaflet-popup-content-wrapper { border-radius: 0; }
-.event-map .leaflet-control-zoom a { width: 2.25rem; height: 2.25rem; line-height: 2.25rem; }
+.event-map .leaflet-control-zoom a { width: 2.25rem; height: 2.25rem; line-height: 2.25rem; font-kerning: none; }
+.event-map.leaflet-container a.leaflet-popup-close-button { font-kerning: none; }
 .event-map .leaflet-control-attribution { font-size: .75rem; }
 .event-map .leaflet-popup-content { font-size: .925rem; line-height: 1.45; }
 .event-map .leaflet-popup-content strong, .event-map .leaflet-popup-content a { display: block; }

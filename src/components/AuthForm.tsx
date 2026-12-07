@@ -69,7 +69,7 @@ export function AuthForm({ onAuthenticated }: { onAuthenticated: (response: Auth
       </form>
       <div inert={busy}><GoogleButton onCredential={onGoogleCredential} /></div>
       <button className="text-button" type="button" disabled={busy} onClick={() => { validation.clear(); setCreating(!creating) }}>
-        {creating ? 'Already have an account? Sign in' : 'New to Zevaki? Create an account'}
+        {creating ? 'Already have an account? Sign in' : 'New to Trackside? Create an account'}
       </button>
     </section>
   )
